@@ -150,6 +150,20 @@ format:
       text: |
         #set text(font: ("Noto Serif CJK SC", "Noto Serif", "DejaVu Sans Mono"))
         #show heading: set text(font: ("Noto Serif CJK SC", "Noto Serif"))
+        // Long block quotations (RFC clauses, paper captions) need to look like
+        // quotations in print too, not like body text: a light field and a left rule.
+        #show quote.where(block: true): it => block(
+          width: 100%,
+          inset: (left: 0pt),
+          stroke: (left: 2pt + rgb("#c9d4dc")),
+          fill: none,
+          block(
+            inset: (x: 10pt, y: 8pt),
+            fill: rgb("#f6f8f9"),
+            radius: 2pt,
+            text(fill: rgb("#2b3a46"), size: 9.5pt, it.body),
+          ),
+        )
 
 execute:
   enabled: false

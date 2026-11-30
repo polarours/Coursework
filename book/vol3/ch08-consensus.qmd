@@ -77,12 +77,52 @@ Raft 的解法是**给每个节点的选举超时加随机抖动**（典型 150�
 
 直觉版本的提交规则是："条目被多数派复制，就可以提交。"
 
-**这个直觉是错的。** Raft 论文 Figure 8 给出了反例序列：
+**这个直觉是错的。** Raft 论文 §5.4.2 把理由写得很直接：
 
-1. S1 在 term 2 当选 leader，把条目 X 复制到 S2（此时多数派里有两个副本，但还没提交）。
-2. S1 崩溃。S5 在 term 3 当选（它的日志里没有 X），追加了自己的条目。
-3. S5 崩溃，S1 重启并在 term 4 当选，把 X 复制到多数派。
-4. **此时 X 已被多数派复制**。如果按直觉提交 X，然后 S1 崩溃——S5 可能再次当选（它的日志更长、term 更大），而 S5 的日志里没有 X，它会用自己的条目覆盖 X。
+> As described in Section 5.3, a leader knows that an entry from its current
+> term is committed once that entry is stored on a majority of the servers. If
+> a leader crashes before committing an entry, future leaders will attempt to
+> finish replicating the entry. However, a leader cannot immediately conclude
+> that an entry from a previous term is committed once it is stored on a
+> majority of servers. Figure 8 illustrates a situation where an old log entry
+> is stored on a majority of servers, yet can still be overwritten by a future
+> leader.
+
+解决办法同样是加条件，而不是加机制：
+
+> To eliminate problems like the one in Figure 8, Raft never commits log
+> entries from previous terms by counting replicas. Only log entries from the
+> leader's current term are committed by counting replicas; once an entry from
+> the current term has been committed in this way, then all prior entries are
+> committed indirectly because of the Log Matching Property.
+
+Figure 8 的图注给出了完整的五个阶段，值得逐字读——它是本章唯一需要"按时间顺序"理解的论证：
+
+> A time sequence showing why a leader cannot determine commitment using log
+> entries from older terms. In (a) S1 is leader and partially replicates the
+> log entry at index 2. In (b) S1 crashes; S5 is elected leader for term 3 with
+> votes from S3, S4, and itself, and accepts a different entry at log index 2.
+> In (c) S5 crashes; S1 restarts, is elected leader, and continues replication.
+> At this point, the log entry from term 2 has been replicated on a majority of
+> the servers, but it is not committed. If S1 crashes as in (d), S5 could be
+> elected leader (with votes from S2, S3, and S4) and overwrite the entry with
+> its own entry from term 3. However, if S1 replicates an entry from its current
+> term on a majority of the servers before crashing, as in (e), then this entry
+> is committed (S5 cannot win an election). At this point all preceding entries
+> in the log are committed as well.
+
+注意 (c) 与 (d) 之间的那句话：**"replicated on a majority of the servers, but it is not committed"**——多数派持有与已提交是两个不同的状态，这正是整节的论点。(e) 则给出出路：只要当前任期的条目被多数派复制，它连同之前的所有条目一起提交。
+
+把图注翻译成我们的场景（对应上面那张任期图）：
+
+1. **（a）** S1 在 term 2 当选 leader，把条目 X 复制到 S2——只有两个副本，还没到多数派，更没提交。
+2. **（b）** S1 崩溃。S5 拿到 S3、S4 和自己的票，在 term 3 当选；它的日志里没有 X，于是在 index 2 写了自己的一条。
+3. **（c）** S5 崩溃，S1 重启并重新当选（论文只说"重新当选"，没有给任期号——这一点常被转述成"term 4"，但原文不承担这个细节），继续复制。**此时 X 已经复制到多数派，但未提交。**
+4. **（d）** 如果 S1 此时崩溃，S5 可以靠 S2、S3、S4 的票当选——因为它的最后一条来自 term 3，比 S1 的 term 2 更新——然后用自己的条目覆盖 index 2 上的 X。
+
+第 4 步是全部要害：**X 在多数派上，却仍然可以被覆盖**。如果实现按"多数派即可提交"处理，X 就成了一个"已提交却被覆盖"的条目，一致性直接破裂。
+
+论文在图注末尾给了出路——**（e）**：如果 S1 在崩溃前把**当前任期**的条目复制到多数派，那么这条被提交，同时它之前的所有条目也一并提交（因为日志匹配性质保证前缀一致）。这就是"当前任期的条目提交后，旧条目被顺带提交"的由来。
 
 一个"已提交"的条目被覆盖，一致性直接破裂。
 
@@ -141,6 +181,25 @@ Raft 要求三个字段在响应 RPC 之前落盘：
 最容易漏的是 `votedFor`：它看起来只是选举期的临时状态，但**投票承诺必须跨越崩溃**。一个重启后忘记投票记录的节点，会破坏整个选举的安全性。
 
 `commitIndex` 反而**不需要**持久化——它可以从"多数派已复制到哪里"重新推导出来。
+
+## 教学版与真实 Raft 的差距 / What this implementation leaves out
+
+001 的实现通过了 MIT 6.824 的测试，但它的日志只在内存里、集群规模写死、读操作也走日志。生产系统必须补上这些：
+
+| 机制 | 这里的实现 | 生产级 Raft | 真实系统为什么需要 |
+|---|---|---|---|
+| 日志增长 | 全量保留在内存 | 快照 + 日志截断（论文 §7） | 日志无限增长，重启时重放会慢到不可用 |
+| 成员变更 | 固定 5 节点 | 联合共识（论文 §6） | 扩容、缩容、换机器是常态 |
+| 线性一致读 | 读也走一次日志复制 | ReadIndex 或 lease read（论文 §8） | 每次读都写日志，读吞吐被写路径卡死 |
+| 选举干扰 | 超时 + 随机抖动 | PreVote（Ongaro 博士论文） | 分区节点回归时 term 暴涨，打断健康的 leader |
+| 批处理 | 一次一条 `AppendEntries` | 批量 + pipeline | 单条 RPC 的固定开销压住吞吐 |
+| 客户端重试 | 无去重 | 会话 + 幂等键 | 网络重试会让同一条命令执行两次 |
+
+这张表里最容易被低估的是**快照**。它看起来只是"清理磁盘"，实际上改变了协议的一部分：`InstallSnapshot` 是一个独立的 RPC，follower 收到它时要丢弃整个日志，而领导者在发送快照期间无法判断 follower 的实际进度。论文 §7 花了整整一节处理这个边界，因为"日志被截断后，一致性检查的 prevLogIndex 指向哪里"没有显然的答案。
+
+第二容易被低估的是 **PreVote**。它不在 USENIX 论文里，是后来在实践中补的：一个被分区很久的节点，term 会不断自增；网络恢复时它带着巨大的 term 发起选举，健康 leader 被迫退位，集群抖动一次。PreVote 的做法是"先问一圈有没有人愿意选我，再真正增加 term"——用一次额外的 RPC 换掉一次不必要的 leader 更替。
+
+> **English:** The two omissions that bite hardest are snapshots and PreVote. Snapshots are not just disk cleanup: `InstallSnapshot` is a separate RPC that discards the follower's log, and the leader cannot tell how far along the follower really is. PreVote is not in the paper at all — it was added in practice so a long-partitioned node cannot derail a healthy leader by returning with an inflated term.
 
 ## Fallacies and Pitfalls (常见误解)
 
@@ -207,3 +266,13 @@ Raft 要求三个字段在响应 RPC 之前落盘：
 Raft 用"同一时刻一个 leader"把共识拆成选举、复制、安全三块，从而让全部安全性归结为一条：新 leader 必须拥有所有已提交条目。任期提供消息新旧判据，随机超时提供活性，日志匹配性质让"修日志"只需找第一个匹配点。提交规则必须带 term 检查——多数派复制不足以保证安全，Figure 8 是反例。分区实验给出了最实用的结论：**接受不等于提交**，未提交的写入在 leader 更替后可能消失。
 
 > **English:** One leader at a time reduces safety to "the new leader holds every committed entry". Terms judge staleness, jitter provides liveness, log matching localizes repair. Commit needs the term check because a majority copy can still be overwritten — and accepted is not committed.
+
+## 参考来源 / Sources
+
+- **Diego Ongaro, John Ousterhout** · *In Search of an Understandable Consensus Algorithm (Extended Version)* — USENIX ATC 2014。§5.4.2 是本章引用的原文出处，Figure 8 给出五个阶段的反例。 <https://raft.github.io/raft.pdf>
+- **Diego Ongaro** · *Consensus: Bridging Theory and Practice*（博士论文）— PreVote 的完整论证，USENIX 论文中未收录。 <https://web.stanford.edu/~ouster/cgi-bin/papers/OngaroPhD.pdf>
+- **etcd-io/raft** · Go 实现，生产环境的参考读法：快照、PreVote、ReadIndex 都有可对照的代码。 <https://github.com/etcd-io/raft>
+
+正文中的节号与图号均按上列第一份文档（USENIX 扩展版）标注。转述与原文有出入，是一个应当被报告的缺陷。
+
+> **English:** Section and figure numbers follow the USENIX extended version above. A transcription error here is a bug worth reporting.
