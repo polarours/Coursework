@@ -34,6 +34,12 @@ title: "Reliable Transport <span class='zh-inline'>(可靠传输)</span>"
 
 TCP 的序列号是 32 位无符号整数，从初始序列号（ISN）开始，每个字节加 1。它迟早会回绕到 0——在 1 Gbps 链路上，2^32 字节约 34 秒就跑完一轮。
 
+RFC 9293 §3.4 对此的措辞是强制性的：
+
+> Since the space is finite, all arithmetic dealing with sequence numbers must
+> be performed modulo 2^32. This unsigned arithmetic preserves the relationship
+> of sequence numbers as they cycle from 2^32 - 1 to 0 again.
+
 因此**所有序列号比较都必须用模运算**，不能用普通的 `<` / `>`：
 
 ```text
@@ -51,6 +57,13 @@ wrap_sub(a, b) = (a - b) mod 2^32     # 从 b 到 a 的距离（a 在 b 之后�
 如果实现里写了 `if (seq > first_unassembled)`，这个例子里 `5 > 4294967291` 为假，接收端会认为数据"已经收到过"而丢弃——**在回绕点附近，普通的整数比较会把顺序完全颠倒**。
 
 ## 接收端：只在连续时交付 / Deliver only when contiguous
+
+标准把这件事写成一条不等式。RFC 9293 §3.4 定义了一个"可接受的确认"：
+
+> A new acknowledgment (called an "acceptable ack") is one for which the
+> inequality below holds: `SND.UNA < SEG.ACK =< SND.NXT`
+
+左边是"最老的未确认字节"，右边是"下一个要发的字节"。**两个不等号的方向不同**（`<` 与 `=<`）不是笔误：`SEG.ACK == SND.UNA` 意味着没有推进，是无意义的旧 ACK；`SEG.ACK == SND.NXT` 则完全合法——它确认了所有在途数据。我们的实现里对应的判断是 `wrap_sub(ackno, send_base) > 0`，恰好是这条不等式去掉右边界后的形式，因为教学版不需要处理"对端确认了还没发的数据"这种恶意输入。
 
 接收端的职责不是"按序转发"，而是**保证交付给应用的字节流永远连续、无空洞**。实现上是一个缓冲窗口加一个游标：
 
@@ -104,7 +117,7 @@ TCP 的 ACK 是**累计确认**：收到 `ackno=1011` 意味着"1000 到 1010 �
 
 发送端无法通过"没收到 ACK"判断属于哪种情况，所以它只能等——等一个超时。**超时是唯一不依赖对端诚实性的信号。**
 
-超时值不能太小（会误判丢包、造成无谓重传）也不能太大（恢复慢）。最基本的做法是**指数退避**：
+超时值不能太小（会误判丢包、造成无谓重传）也不能太大（恢复慢）。教学版从固定值起步，再指数退避：
 
 ```text
 第一次超时  rto = 10
@@ -124,6 +137,27 @@ TCP 的 ACK 是**累计确认**：收到 `ackno=1011` 意味着"1000 到 1010 �
 
 第一次超时后 RTO 从 10 翻到 20，第二次再翻到 40。**为什么必须退避**：如果网络真的拥塞，固定间隔重传只会加重拥塞，形成正反馈。
 
+真实 TCP 的 RTO 不是常数，而是**测出来的**。RFC 6298 §2 规定维护两个平滑量：
+
+```text
+第一次测量 R：
+    SRTT   <- R
+    RTTVAR <- R/2
+后续测量 R'：
+    RTTVAR <- (1 - beta) * RTTVAR + beta * |SRTT - R'|     beta  = 1/4
+    SRTT   <- (1 - alpha) * SRTT + alpha * R'              alpha = 1/8
+每次：
+    RTO <- SRTT + max(G, K * RTTVAR)                       K = 4, G = 时钟粒度
+```
+
+（`alpha` 与 `beta` 在 RFC 里是 SHOULD 而非 MUST，`K = 4` 是 MUST。）
+
+注意 `RTTVAR` 用的是**更新前**的 `SRTT`——RFC 特别点明了这一条，因为顺序写反会让方差估计滞后一拍，在 RTT 突变时反应过慢。公式里的 `K = 4` 意味着 RTO 覆盖约四个标准差，这是"宁可等久一点也不要误判丢包"的工程选择。
+
+我们的教学版用固定 10 ms 起步，是为了让边界测试可精确断言（`tick(9)` 不触发、`tick(11)` 触发）。真实实现里这个数字取决于路径 RTT，写死会在跨洋链路上灾难性地误判。
+
+还有一条容易被忽略的下限：RFC 6298 §2.4 要求算出的 RTO 小于 1 秒时向上取整到 1 秒。所以真实 TCP 丢包后至少要等一秒才重传，而我们的虚拟时钟里 10 ms 就到点——这不是实现得更快，而是省掉了真实系统的安全边界。
+
 > **English:** A lost ACK and a lost segment look identical to the sender, so only a timer can decide. Exponential backoff exists because fixed-interval retransmission amplifies congestion instead of relieving it.
 
 ## 端到端：四种机制同时在场 / All four mechanisms at once
@@ -133,6 +167,23 @@ TCP 的 ACK 是**累计确认**：收到 `ackno=1011` 意味着"1000 到 1010 �
 ```
 
 一条 19 字节的消息被切成 4 段，经过（模拟的）不可靠信道后完整到达。这个用例的价值不在于"最终对了"，而在于它同时压到了序列号、重组、窗口、重传四条路径——**任何一条写错，这里都不会是 `the quick brown fox`**。
+
+## 教学版与真实 TCP 的差距 / What the teaching version leaves out
+
+前面所有实测都来自 002 的实现。它跑通了 Stanford CS144 的测试，但**它不是 TCP**——它是一个把核心机制摊开给你看的模型。把差距列清楚，比假装没有差距有用：
+
+| 机制 | 这里的实现 | 真实 TCP | 真实系统为什么需要 |
+|---|---|---|---|
+| RTO | 固定 10 ms 起步，指数退避 | `SRTT + 4·RTTVAR` 自适应（RFC 6298） | 同机房 RTT 0.1 ms，跨洋 150 ms，写死必错一边 |
+| 丢包恢复 | 等超时 | 三个重复 ACK 触发快速重传 | 一个 RTO 周期可能就是几百毫秒，用户能感觉到 |
+| 确认粒度 | 只做累计确认 | 累计 + SACK（RFC 2018） | 累计确认下丢一个包，后面已到达的数据也要重传 |
+| 接收端确认 | 收到就 ACK | 延迟 ACK（常见 40–200 ms） | 每个包一个 ACK 是纯开销 |
+| 窗口 | 固定值 | 窗口缩放（RFC 7323） | 带宽延迟积大的链路上，16 位窗口根本填不满管道 |
+| 发送节奏 | 窗口允许就发 | Nagle 算法 + 拥塞控制 | 小包泛洪会把网络压垮，拥塞崩溃是历史事实 |
+
+这张表最重要的用法是**反着读**：每当你觉得"TCP 怎么这么复杂"，回到这里看是哪一行在补偿现实世界的什么缺陷。SACK 补偿的是累计确认的信息损失，快速重传补偿的是超时的延迟，窗口缩放补偿的是 16 位字段的历史包袱——**没有一条是为了好看**。
+
+> **English:** Every row is compensation for something real: SACK for the information a cumulative ACK throws away, fast retransmit for the latency of a timeout, window scaling for a 16-bit field designed when links were slow. The teaching version is a model, not an implementation, and the difference is exactly the list above.
 
 ## Fallacies and Pitfalls (常见误解)
 
@@ -194,8 +245,22 @@ TCP 的 ACK 是**累计确认**：收到 `ackno=1011` 意味着"1000 到 1010 �
 
 </details>
 
+
 ## Summary (本章小结)
 
 可靠传输把三个独立问题分别解决：序列号处理乱序与重复，确认加超时处理丢包，窗口处理缓冲与拥塞。四处必须精确：模运算的序列号比较、`ackno = 最后连续字节 + 1`、重组时的裁剪、以及 `>=` 与 `>` 的边界选择。超时是唯一不依赖对端行为的信号，所以指数退避不是优化而是正确性的一部分。
 
 > **English:** Sequence numbers absorb reordering and duplication, ACK plus timer absorbs loss, windows bound both buffer and network. Four places demand exactness, and backoff is part of correctness rather than tuning.
+
+## 参考来源 / Sources
+
+本章引用的规范条文，按首次出现的顺序：
+
+- **RFC 9293** · *Transmission Control Protocol (TCP)* — §3.4 规定序列号比较必须模 2^32，并给出"可接受确认"的不等式 `SND.UNA < SEG.ACK =< SND.NXT`。 <https://www.rfc-editor.org/rfc/rfc9293>
+- **RFC 6298** · *Computing TCP's Retransmission Timer* — §2 的 `SRTT` / `RTTVAR` 更新顺序与 `RTO <- SRTT + max(G, K·RTTVAR)`。 <https://www.rfc-editor.org/rfc/rfc6298>
+- **RFC 2018** · *TCP Selective Acknowledgment Options* — SACK，补偿累计确认的信息损失。 <https://www.rfc-editor.org/rfc/rfc2018>
+- **RFC 7323** · *TCP Extensions for High Performance* — 窗口缩放与时间戳。 <https://www.rfc-editor.org/rfc/rfc7323>
+
+正文中的每条引用都标了节号，可以逐条核对原文。如果发现我们的转述与原文有出入，那是一个应当被报告的缺陷。
+
+> **English:** Every quotation above carries its section number so it can be checked against the source. A transcription error here is a bug worth reporting.
