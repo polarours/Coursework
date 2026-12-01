@@ -187,6 +187,72 @@ put(3) 淘汰了键 2                   ← 链表尾正是最久未用
 
 > **English:** Write-back defers traffic and needs a dirty bit; write-through pays immediately and needs none. Compare total bytes written, not eviction count.
 
+## 在你自己的机器上测一遍 / Measure the hierarchy on your own machine
+
+前面所有数字都来自 012 的模拟器。真实 CPU 是否真的分成这几层？可以测出来，而且只用一条依赖链。
+
+**测法**：分配一块工作集，把每个 64 字节块的开头写上下一个块的索引，构成一个随机环；然后沿着环走，每跳一次读一次。**关键在"依赖"**——下一跳的地址来自这一跳读到的值，CPU 无法预取、无法乱序执行，只能等。于是每一跳的耗时就是那一层存储的真实延迟。改变工作集大小，延迟会在每层边界跳一次。
+
+**计时用 TSC 而不是 `clock_gettime`**：这台机器上 `clock_gettime` 的分辨率下限是 16 ns，测一个 64 MiB 的环时它报告 3.7 ms，而墙钟实际是 130 ms 量级——差了三十多倍。`rdtscp` 给出的周期数是对的。
+
+实测（Intel Core i7-14700HX，`scripts/cache-latency.c`，每个工作集取三次最好值）：
+
+| 工作集 | 每跳周期 | 每跳延迟 |
+|---|---|---|
+| 8 KiB | 4.4 | 1.9 ns |
+| 16 KiB | 4.3 | 1.9 ns |
+| 32 KiB | 4.4 | 1.9 ns |
+| 48 KiB | 5.9 | 2.6 ns |
+| 64 KiB | 12.5 | 5.4 ns |
+| 96 KiB | 11.0 | 4.8 ns |
+| 128 KiB | 12.1 | 5.3 ns |
+| 256 KiB | 11.8 | 5.1 ns |
+| 512 KiB | 12.3 | 5.4 ns |
+| 1 MiB | 15.1 | 6.6 ns |
+| 2 MiB | 25.5 | 11.1 ns |
+| 4 MiB | 45.5 | 19.8 ns |
+| 8 MiB | 53.6 | 23.3 ns |
+| 16 MiB | 57.2 | 24.9 ns |
+| 24 MiB | 79.0 | 34.3 ns |
+| 32 MiB | 151.3 | 65.8 ns |
+| 48 MiB | 175.6 | 76.3 ns |
+| 64 MiB | 204.4 | 88.8 ns |
+
+三个拐点和 `lscpu` 报的容量一一对应：
+
+| 拐点 | 实测 | `lscpu` / sysfs |
+|---|---|---|
+| 1.9 → 5.4 ns | 48–64 KiB 之间 | L1d = 48 KiB，12 路 |
+| 6.6 → 11.1 ns | 1–2 MiB 之间 | L2 = 2048 KiB，16 路 |
+| 34.3 → 65.8 ns | 24–32 MiB 之间 | L3 = 33792 KiB，11 路 |
+| 88.8 ns 平台 | 64 MiB 以上 | 主存（DDR5 的典型延迟） |
+
+这四行就是"存储层次"四个字的全部内容：**同样一次读，落在哪一层，差 47 倍**（1.9 ns 对 88.8 ns）。第一章说"主存比 L1 慢两个数量级"，这里是它在你自己机器上的样子。
+
+一个反直觉的细节：64 KiB 到 512 KiB 的延迟（4.8–5.4 ns）几乎不变，而 48 KiB 以内是 1.9 ns。**L2 的延迟对容量不敏感**——只要装得下，访问哪一块都一样快。真正随容量变化的是命中率，不是单次延迟。
+
+> **English:** A dependent load chain cannot be prefetched, so each hop measures true latency for that working set. Three cliffs land exactly on the sizes `lscpu` reports: 48 KiB, 2 MiB, 33 MiB. The same load costs 1.9 ns or 88.8 ns depending on which level answers — a factor of 47, measured rather than asserted.
+
+## 教学模拟器与真实 CPU 的差距 / What the simulator leaves out
+
+012 的实现是一个**能跑通的最小缓存**：16 字节块、64 组、直接映射。真实 L1d 在这个骨架上加了四样东西：
+
+| 参数 | 012 的模拟器 | 真实 L1d（本机） |
+|---|---|---|
+| 行大小 | 16 B | 64 B |
+| 组数 | 64 | 64 |
+| 相联度 | 1（直接映射） | 12 |
+| 容量 | 1 KiB | 48 KiB |
+| tag 宽度 | 22 位（32 位地址） | 36 位（48 位物理地址） |
+| 替换策略 | 无——直接映射只有一个候选 | 伪 LRU（树形） |
+| 写策略 | 写回 + 写分配 | 写回 + 写分配 |
+| 多核一致性 | 无 | MESI 及其变体 |
+
+组数相同（64）纯属巧合：模拟器取 64 是为了让地址切分好看，真实 L1d 取 64 组是因为 48 KiB ÷ 12 路 ÷ 64 B = 64。**相联度才是分水岭**：直接映射下每次地址冲突都是缺失，12 路下要 13 个块映射到同一组才会开始互相挤。这也是为什么本章前面的冲突演示在真实 CPU 上很难复现——要构造 13 路冲突才行。
+
+> **English:** Same number of sets by coincidence, but 12-way associativity changes everything: a direct-mapped cache misses on every conflict, while a 12-way cache needs thirteen colliding blocks before anything is evicted. That is why the conflict demo in this chapter needs a simulator to be visible at all.
+
+
 ## Fallacies and Pitfalls (常见误解)
 
 ::: {.callout-warning}
@@ -236,3 +302,11 @@ put(3) 淘汰了键 2                   ← 链表尾正是最久未用
 缓存的有效性来自程序的时间与空间局部性；地址位切分决定了 tag/index/offset；缺失分强制、容量、冲突三类，只有后两类可以靠设计消除；判断一个缓存好不好看 AMAT 而不是命中率；LRU 用哈希表加双向链表做到 O(1)，因为最近性顺序不需要排序。
 
 > **English:** Locality is the premise, bit slicing is the mechanism, the three Cs are the diagnosis, AMAT is the verdict, and a hash map plus a doubly linked list is why LRU is cheap.
+
+## 参考来源 / Sources
+
+- **本仓库的探针**：`scripts/cache-latency.c`，依赖链随机游走 + TSC 计时。上面 18 个数字由它产生，可用同样的命令复现（`gcc -O2`，每点三次取最好值）。
+- **`lscpu` 与 `/sys/devices/system/cpu/cpu0/cache/index*`**：容量、相联度、行大小、组数的来源。任何 Linux 机器上都能读，不需要 root。
+- **CS61C 官方 spec**：012 的模拟器参数（16 B 块、64 组、直接映射）来自课程作业要求，不是我们挑的。
+
+关于计时器的一次教训也值一提：同一台机器上 `clock_gettime` 对 64 MiB 工作集报了 3.7 ms，`rdtscp` 报的周期换算后是 89 ns/跳、总计约 178 ms。**墙钟站在 TSC 一边**。这类"测量工具本身在说谎"的情况，是基准测试里最容易被忽略的一类错误。
