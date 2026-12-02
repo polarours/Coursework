@@ -53,14 +53,14 @@ Students must reason about exception safety, exclusive ownership, and resource m
 ALL TESTS PASSED
 ```
 
-## 12.3 Fallacies and Pitfalls (常见误解)
+## Fallacies and Pitfalls (常见误解)
 
 ::: {.callout-warning}
 ## Fallacy：给了参考实现就等于给了作业
 只有答案没有 starter，学生要么抄答案，要么从零开始——两者都不利于学习。骨架代码定义了"从哪开始"，这是教学设计的核心。
 :::
 
-## 12.4 Self-Check (自测题)
+## Self-Check (自测题)
 
 1. 为什么 starter code 要故意留 TODO 而不是给空白文件？
 2. autograder 中的 `static_assert(!is_copy_constructible_v<...>)` 检查什么？
@@ -72,7 +72,7 @@ ALL TESTS PASSED
 2. 编译期确认拷贝构造被禁用——这是独占所有权语义的一部分，无法靠运行时测试覆盖。
 </details>
 
-## 12.5 Summary (本章小结)
+## Summary (本章小结)
 
 - 完整作业包 = starter + handout + 简答题 + autograder + 参考实现。
 - Starter 故意不完整，让学生有明确的起点。

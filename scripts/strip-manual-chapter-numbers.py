@@ -16,6 +16,9 @@ BOOK = os.path.join(ROOT, "book")
 TITLE_EN = re.compile(r"^title:\s*\"Chapter \d+ · ")
 TITLE_ZH = re.compile(r"第 \d+ 章 · ")
 SECTION_NUM = re.compile(r"\((\d+)\.(\d+) ")
+# Some headings carry the number at the very start instead of inside a
+# parenthesis: "## 1.3 Fallacies" renders as "3.3 1.3 Fallacies".
+SECTION_HEAD = re.compile(r"^#{2,4} \d+\.\d+ ")
 
 changed = 0
 for path in sorted(glob.glob(os.path.join(BOOK, "vol*", "*.qmd"))):
@@ -28,8 +31,9 @@ for path in sorted(glob.glob(os.path.join(BOOK, "vol*", "*.qmd"))):
         if new.startswith("title:"):
             new = TITLE_EN.sub('title: "', new)
             new = TITLE_ZH.sub("", new)
-        elif new.startswith("## "):
+        elif new.startswith("#"):
             new = SECTION_NUM.sub("(", new)
+            new = SECTION_HEAD.sub(lambda m: m.group(0).split(" ", 1)[0] + " ", new)
         if new != line:
             touched = True
         out.append(new)

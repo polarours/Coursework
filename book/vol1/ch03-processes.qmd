@@ -26,6 +26,27 @@ title: "Processes and the Shell <span class='zh-inline'>(进程接口与 Shell)<
 
 > **English:** The kernel offers a couple dozen process calls. The shell is an ordinary user program that composes them into "commands". Change the shell and the grammar changes; the kernel never learns what a pipe is.
 
+POSIX 对 `fork` 的定义只有一句，但后面跟着一张例外清单：
+
+> fork() creates a new process by duplicating the calling process. The new
+> process is referred to as the child process. The calling process is referred
+> to as the parent process.
+>
+> The child process and the parent process run in separate memory spaces. At
+> the time of fork() both memory spaces have the same content. Memory writes,
+> file mappings (mmap(2)), and unmappings (munmap(2)) performed by one of the
+> processes do not affect the other.
+>
+> The child process is an exact duplicate of the parent process except for
+> the following points:
+>
+> - The child has its own unique process ID, and this PID does not match the ID
+>   of any existing process group (setpgid(2)) or session.
+> - The child's parent process ID is the same as the parent's process ID.
+> - The child does not inherit its parent's memory locks (mlock(2), mlockall(2)).
+
+"exact duplicate, except" 这个措辞是理解全部陷阱的钥匙：**状态看起来一样，但凡是"属于这个进程"的东西都不一样**。PID 不一样，内存锁不继承，信号处理函数里的 `alarm` 也不继承。反过来，凡是"属于文件"的东西都一样——父子共享打开文件表项，所以共享文件偏移量。
+
 ## fork 返回两次 / fork returns twice
 
 ```c
@@ -50,6 +71,19 @@ else { /* 失败，errno 有原因 */ }
 ![fork 分叉、exec 替换映像、wait 回收状态](../figures/fork-exec.svg){#fig-fork-exec width=100%}
 
 注意输出的顺序：父进程的行先打印，子进程的行后打印。这**不是保证**，只是调度器的选择。任何依赖"父先子后"的代码都是错的。
+
+man page 对"不返回"的措辞比任何教材都硬：
+
+> execve() executes the program referred to by path. This causes the program
+> that is currently being run by the calling process to be replaced with a new
+> program, with newly initialized stack, heap, and (initialized and
+> uninitialized) data segments.
+>
+> execve() does not return on success, and the text, initialized data,
+> uninitialized data (bss), and stack of the calling process are overwritten
+> according to the contents of the newly loaded program.
+
+**"does not return on success"** 是这一节最值得记住的一句。失败时它返回 -1（这是唯一能返回的情况），成功时它根本不返回——因为返回的那行代码已经不在进程的地址空间里了。所有写成 `execv(...); printf("error")` 的代码，printf 只在失败时才可能执行。
 
 ## exec 不创建进程 / exec does not create a process
 
@@ -120,6 +154,21 @@ printf("进度可见\n");            /* 回终端 */
 
 文件里两行、终端一行，与代码意图完全对应。注意第一行（错误顺序）产生的那句话本该是诊断信息，结果写进了文件——**这类 bug 的特征是"没有报错，只是信息去了别处"**。
 
+规范里还藏着一个专门防止"关掉自己"的特例。POSIX `dup(3p)` 对关闭顺序的规定是：
+
+> ... it shall be closed first, unless fildes is equal to fildes2 in which case
+> dup2() shall return fildes2 without closing it. If the close operation fails
+> to close fildes2, dup2() shall return -1 without changing the open file
+> description to which fildes2 refers. If fildes is not a valid file descriptor,
+> dup2() shall return -1 and shall not close fildes2.
+
+Linux 的 `dup(2)` 把这个特例单独列成一条：
+
+> If oldfd is a valid file descriptor, and newfd has the same value as oldfd,
+> then dup2() does nothing, and returns newfd.
+
+这个特例不是冗余。如果实现老老实实写成"先关闭 `newfd`，再把 `oldfd` 复制过去"，那么 `dup2(fd, fd)` 会先关掉 `fd` 自己，然后去复制一个已经关闭的描述符——返回 -1，而且 `fd` 永久失效。**规范必须显式排除"两个参数相等"的情况，实现才能安全地假设它做了正确的事。**
+
 还有一个容易忽略的点：`dup2` 复制的是描述符，**不是**文件偏移量。两个描述符共享同一个打开文件表项，因此共享偏移。重定向后再 `lseek`，读写位置对两者同时生效。
 
 ## 管道：三个描述符的舞蹈 / Pipes: the descriptor dance
@@ -171,6 +220,24 @@ printf("进度可见\n");            /* 回终端 */
 ```
 
 第一行是重定向 + 管道的组合，第二行的 `'hello world'` 保持为单个参数，第三行说明 `$HOME` 已被展开，第四行是三级管道。
+
+## 解析器与 bash 的差距 / What the parser leaves out
+
+016 的解析器三十几行，能跑通三级管道和引号分词。`bash` 的解析器是几万行。差距不在代码量，在**每一条规则都对应一个用户会真的按下去的键**：
+
+| 能力 | 016 的实现 | bash | 漏掉的后果 |
+|---|---|---|---|
+| 分词 | `shlex.split` | 自定义词法 + POSIX 规则 | `\` 在双引号内的语义不完整 |
+| 管道切分 | 按 `\|` 字符串分割 | 词法分析中识别 | **引号内的 `\|` 被误切**——源码注释里就承认了这是简化 |
+| 重定向 | `>`、`>>`、`<` | `2>`、`2>&1`、`>|`、`<<<`、`<(...)` | 诊断信息无法与数据分开 |
+| 变量 | `$NAME` 查字典 | 展开、`$?`、`${#x}`、嵌套求值 | 拿不到上一条命令的退出码 |
+| 通配符 | 无 | `*`、`?`、`[]` | `ls *.c` 不可用 |
+| 作业控制 | 无 | 进程组、`fg`/`bg`、`Ctrl+Z` | 只能当批处理器，不能交互 |
+| 信号 | 无 | `SIGINT` 转发给前台进程组 | `Ctrl+C` 会连 shell 一起杀 |
+
+最后一行最能说明"解析"与"shell"的边界：**解析器只决定命令长什么样，决定谁在什么时刻收哪个信号的是进程组和终端控制**。一个只实现解析的程序，永远不能交互式使用——不是功能少，是它根本不在那个位置上。
+
+> **English:** Parsing decides what a command looks like; process groups and terminal control decide who receives which signal. A parser-only program can never be interactive, because it is not in that position at all.
 
 ## Fallacies and Pitfalls (常见误解)
 
@@ -229,3 +296,26 @@ printf("进度可见\n");            /* 回终端 */
 shell 的两半都值得单独理解。进程这一半的核心是三条语义：`fork` 复制并返回两次、`exec` 替换映像且成功不返回、`dup2` 复制描述符因此顺序决定成败。管道把这三条串起来，而它的正确性依赖"关闭所有不用的端"这个容易被当成清理的步骤。解析这一半的核心是作用域：引号让分隔符失效，变量展开必须在分词之后。
 
 > **English:** fork copies and returns twice; exec replaces and never returns; dup2 copies, so order is semantics. Pipes compose all three, and their correctness hinges on closing what you do not use. Parsing is about scope: quotes disable delimiters, expansion comes after tokenization.
+
+## 参考来源 / Sources
+
+本章引用的是 man page 原文，不是教材转述：
+
+- **`fork(2)`** · Linux System Calls Manual — "creates a new process by duplicating the calling process"，以及 "exact duplicate of the parent process except for the following points" 的例外清单。
+- **`execve(2)`** · Linux System Calls Manual — "does not return on success"，以及地址空间各段被覆盖的完整说明。
+- **`dup(2)`** · Linux System Calls Manual — `oldfd == newfd` 时 "dup2() does nothing, and returns newfd"。
+- **`dup(3p)`** · POSIX Programmer's Manual — 关闭顺序的规定：先关闭 `fildes2`，"unless fildes is equal to fildes2"。
+
+取原文的方式写下来，方便复现（版本随发行版变化，引用时应注明）：
+
+```bash
+zcat "$(man -w fork)" | groff -man -Tutf8 | sed 's/\x1b\[[0-9;]*m//g'
+zcat "$(man -w execve)" | groff -man -Tutf8 | sed 's/\x1b\[[0-9;]*m//g'
+zcat /usr/share/man/man3p/dup.3p.gz | groff -man -Tutf8 | sed 's/\x1b\[[0-9;]*m//g'
+```
+
+注意 `man -w fork` 在装了 gawk 的机器上可能给出 `fork.3am`（Gawk 的扩展模块），而不是系统调用——**取 man page 之前要确认是哪一页**。本章的引用来自 `man2/fork.2.gz`。
+
+转述与原文有出入，是一个应当被报告的缺陷。
+
+> **English:** These are man page quotations, not paraphrases. Getting them is a one-liner, but `man -w fork` may hand you the gawk extension page instead of the syscall — confirm which page you are quoting.

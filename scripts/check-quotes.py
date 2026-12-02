@@ -5,17 +5,34 @@ The PDF text is extracted with line breaks and hyphenation; both are normalised
 before comparison, and curly quotes are folded to ASCII. A quote that fails here
 is a transcription error in the book, not a problem with the paper.
 """
+import os
 import re
 import sys
 
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# Defaults are the Raft chapter; pass a different source and chapter to check
+# another one: python3 scripts/check-quotes.py <source.txt> <chapter.qmd>
 PAPER = "/home/polarours/.hermes/cache/scratch/raft_plain.txt"
-CHAPTER = "/home/polarours/Projects/Personal/Coursework/book/vol3/ch08-consensus.qmd"
+CHAPTER = os.path.join(ROOT, "book/vol3/ch08-consensus.qmd")
+
+if len(sys.argv) == 3:
+    PAPER, CHAPTER = sys.argv[1], sys.argv[2]
 
 
 def normalise(text):
     text = text.replace("\u2019", "'").replace("\u2018", "'")
     text = text.replace("\u201c", '"').replace("\u201d", '"')
     text = text.replace("\u2014", "—").replace("\u2013", "–")
+    # groff hyphenates across lines with U+2010 or U+2011, not ASCII "-",
+    # so "op-eration" would never match a source written as "operation"
+    text = re.sub(r"[\u2010\u2011\u00ad\u2012\u2013\u2014]", "-", text)
+    # strip markdown emphasis from our side of the quotation
+    text = text.replace("**", "").replace("__", "")
+    text = re.sub(r"`([^`]*)`", r"\1", text)
+    # bullet markers are layout, not wording; groff prints "•", markdown prints "-"
+    text = re.sub(r"[•▪‣·]\s*", " ", text)
+    text = re.sub(r"(?:^|\s)-\s+", " ", text)
     # rejoin words split by hyphenation, including across a page break — the
     # Figure 8 caption straddles one in the PDF, so "Fig-" + page break + "ure 8"
     text = re.sub(r"-\s*[\n\f]\s*", "", text)
