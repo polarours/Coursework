@@ -77,3 +77,20 @@ ALL TESTS PASSED
 - 完整作业包 = starter + handout + 简答题 + autograder + 参考实现。
 - Starter 故意不完整，让学生有明确的起点。
 - Autograder 提供即时反馈，是大规模教学的关键。
+
+<!-- chapter-projects:begin -->
+## 对应题目 / Problems for this chapter
+
+第 12 章用 ScopedHandle 讲 RAII 与移动语义，题目要求写出来
+
+| # | 题目 / Problem | 参考代码 | 自动测试 |
+|---|---|---|---|
+| [022](../problems/022-cs106l-scoped-handle.html) | 022 · Assignment: ScopedHandle（RAII 与移动语义） | 47 行 | 有 |
+
+每道题的七章解析在 `problems/` 下；验证你的实现只需一条命令：
+
+```bash
+bash scripts/run-problem.sh 022
+```
+
+<!-- chapter-projects:end -->

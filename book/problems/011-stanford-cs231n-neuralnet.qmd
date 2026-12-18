@@ -20,7 +20,12 @@ number-sections: false
 ## 实测结果
 
 - 600 轮训练 loss 1.0865→0.0793，准确率 0.339→0.983。
+- 梯度检验：43 个参数在 h=1e-5 处最大相对误差 1.75e-8；这个检验抓出过一个 bias 梯度算成按行求和的真实 bug。
 - 详见 [05-调试与测试.md](https://github.com/polarours/Coursework/blob/master/problems/011-stanford-cs231n-neuralnet/05-%E8%B0%83%E8%AF%95%E4%B8%8E%E6%B5%8B%E8%AF%95.md) 的真实输出
+
+## 对应章节 / Where it lives in the book
+
+本题的概念在正文里是这样讲的：[神经网络与梯度](../vol4/ch09-learning.html)
 
 ## 七章解析
 

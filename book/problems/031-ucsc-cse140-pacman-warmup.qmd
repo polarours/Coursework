@@ -22,6 +22,10 @@ The official public assignment repo; p0 is the CS188-style warmup (buyLotsOfFrui
 - 7/7 通过：12.25 总价、缺货水果返回 None、两商店择优、两个 main 的 docstring 期望输出
 - 发现一处真实不一致：docstring 写 "best shop is shop1."，而 `shop.py` 的 main 实际打印 "the best shop is shop1."——测试断言以实际代码为准并注释说明
 
+## 对应章节 / Where it lives in the book
+
+本题的概念在正文里是这样讲的：[启发式搜索](../vol2/ch04-search.html)
+
 ## 七章解析
 
 [题目解读](https://github.com/polarours/Coursework/blob/master/problems/031-ucsc-cse140-pacman-warmup/01-%E9%A2%98%E7%9B%AE%E8%A7%A3%E8%AF%BB.md) · [设计思路](https://github.com/polarours/Coursework/blob/master/problems/031-ucsc-cse140-pacman-warmup/02-%E8%AE%BE%E8%AE%A1%E6%80%9D%E8%B7%AF.md) · [逐步实现](https://github.com/polarours/Coursework/blob/master/problems/031-ucsc-cse140-pacman-warmup/03-%E9%80%90%E6%AD%A5%E5%AE%9E%E7%8E%B0.md) · [正确性与复杂度](https://github.com/polarours/Coursework/blob/master/problems/031-ucsc-cse140-pacman-warmup/04-%E6%AD%A3%E7%A1%AE%E6%80%A7%E4%B8%8E%E5%A4%8D%E6%9D%82%E5%BA%A6.md) · [调试与测试](https://github.com/polarours/Coursework/blob/master/problems/031-ucsc-cse140-pacman-warmup/05-%E8%B0%83%E8%AF%95%E4%B8%8E%E6%B5%8B%E8%AF%95.md) · [踩坑清单](https://github.com/polarours/Coursework/blob/master/problems/031-ucsc-cse140-pacman-warmup/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) · [延伸练习](https://github.com/polarours/Coursework/blob/master/problems/031-ucsc-cse140-pacman-warmup/07-%E5%BB%B6%E4%BC%B8%E7%BB%83%E4%B9%A0.md)

@@ -180,3 +180,20 @@ title: "Graph Algorithms and Greedy Methods <span class='zh-inline'>(图算法�
 贪心的正确性来自交换论证：任取一个不含贪心选择的最优解，把它换成含该选择的解，代价不变差。切割性质与环性质是这一论证在图上的两个具体形态。Kruskal 的骨架只有"排序 + 并查集判断成环"，复杂度 `O(E log E)`。并查集的两种优化针对不同阶段：路径压缩降低重复查询的代价，按秩合并降低树的深度；实测在最坏链上，naive 的 4999 万跳与优化后的 1000 跳之间差了四个数量级。不连通图输出森林，边数是 `n − 分量数`。
 
 > **English:** Greedy correctness is an exchange argument; cut and cycle properties are its two graph forms. Kruskal is sorting plus cycle checks. The two union-find optimizations fix different phases, and the measured gap is four orders of magnitude. A disconnected graph yields a forest.
+
+<!-- chapter-projects:begin -->
+## 对应题目 / Problems for this chapter
+
+并查集让 Kruskal 的贪心选择变成近乎常数时间的判定
+
+| # | 题目 / Problem | 参考代码 | 自动测试 |
+|---|---|---|---|
+| [021](../problems/021-stanford-kruskal.html) | Kruskal 最小生成树 | 41 行 | 有 |
+
+每道题的七章解析在 `problems/` 下；验证你的实现只需一条命令：
+
+```bash
+bash scripts/run-problem.sh 021
+```
+
+<!-- chapter-projects:end -->

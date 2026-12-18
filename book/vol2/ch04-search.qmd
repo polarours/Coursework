@@ -213,3 +213,25 @@ Trie（前缀树）把"这个前缀是否还有希望"变成一次 O(1) 的子�
 A* 的最优性来自一个不等式：`h ≤ h*`。一致性是它的加强版，换来"节点只需展开一次"。曼哈顿距离可采纳，因为一次移动最多把总距离减少 1；线性冲突在这个基础上再加下界，仍然不高估。可解性判定应该放在搜索之前，否则不可解的局面会让搜索白跑整个可达分量。Boggle 展示了另一种搜索：目标是一族状态，靠 Trie 把"前缀是否还有希望"变成 O(1) 判断，从而把组合爆炸压到实际词表的规模。
 
 > **English:** Optimality is one inequality; consistency buys single expansion; Manhattan is admissible because one move shifts total distance by at most one. Decide solvability first, and prune Boggle on prefixes rather than on complete words.
+
+<!-- chapter-projects:begin -->
+## 对应题目 / Problems for this chapter
+
+搜索、对抗搜索与回溯：同一个状态空间的三种走法
+
+| # | 题目 / Problem | 参考代码 | 自动测试 |
+|---|---|---|---|
+| [003](../problems/003-berkeley-cs188-pacman.html) | Pacman 项目 | 184 行 | 有 |
+| [014](../problems/014-princeton-cos226-8puzzle.html) | 8-Puzzle | 80 行 | 有 |
+| [015](../problems/015-stanford-cs106b-boggle.html) | Boggle 回溯求解 | 58 行 | 有 |
+| [027](../problems/027-ccny-csc212-backtracking.html) | 回溯三题 | 212 行 | 有 |
+| [031](../problems/031-ucsc-cse140-pacman-warmup.html) | CS188 风格 Pacman warmup（真实高校作业，Python） | 155 行 | 有 |
+| [032](../problems/032-ucsc-cse140-pacman-search.html) | Pacman 搜索大作业（真实高校作业，Python） | 373 行 | 有 |
+
+每道题的七章解析在 `problems/` 下；验证你的实现只需一条命令：
+
+```bash
+bash scripts/run-problem.sh 003
+```
+
+<!-- chapter-projects:end -->

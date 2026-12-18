@@ -11,9 +11,41 @@ Run it after adding a problem; it is idempotent.
 import glob
 import os
 import re
+import tomllib
 from urllib.parse import quote
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BOOK = os.path.join(ROOT, "book")
+
+
+def load_project_map():
+    """slug -> chapter files that own this problem (from project-map.toml)."""
+    path = os.path.join(BOOK, "project-map.toml")
+    if not os.path.exists(path):
+        return {}
+    mapping = tomllib.loads(open(path, encoding="utf-8").read())
+    back = {}
+    for chapter, spec in mapping.items():
+        for slug in spec.get("problems", []):
+            back.setdefault(slug, []).append(chapter)
+    return back
+
+
+PROJECT_MAP = load_project_map()
+
+
+def chapter_title(chapter_file):
+    """Short human title for a chapter, from its YAML front-matter."""
+    path = os.path.join(BOOK, chapter_file)
+    if not os.path.exists(path):
+        return chapter_file
+    head = open(path, encoding="utf-8").read(800)
+    m = re.search(r'^title:\s*"(.+?)"\s*$', head, re.M)
+    if not m:
+        return chapter_file
+    t = re.sub(r"<[^>]+>", "", m.group(1)).strip()
+    zh = re.search(r"[（(]([^）)]+)[）)]", t)
+    return zh.group(1).strip() if zh else t
 PROBLEMS = os.path.join(ROOT, "problems")
 OUT = os.path.join(ROOT, "book", "problems")
 
@@ -233,6 +265,18 @@ def render(p):
             parts += ["## 实测结果", ""]
             parts += [f"- {i}" for i in items]
             parts += [""]
+
+    chapters = PROJECT_MAP.get(p["slug"])
+    if chapters:
+        linked = "、".join(
+            f"[{chapter_title(ch)}](../{ch[:-4]}.html)" for ch in chapters
+        )
+        parts += [
+            "## 对应章节 / Where it lives in the book",
+            "",
+            f"本题的概念在正文里是这样讲的：{linked}",
+            "",
+        ]
 
     # Walkthrough links point at the repository, where the full chapters live.
     links = []

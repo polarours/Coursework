@@ -223,3 +223,21 @@ RSA 的数学定义在 `mod n` 下成立，所以明文必须小于 `n`。实际
 密码学建立在单向函数与随机性之上。模幂把指数运算从线性降到对数，RSA 的正确性来自欧拉定理，安全性来自大整数分解的困难。签名把密钥反过来用，靠哈希把任意消息压成可验证的定长摘要。Merkle 树用哈希链把完整性检查降到对数代价。Enigma 的对称性（加密即解密）是它的结构缺陷，而转子推进是它唯一的强度来源。最后，可复现性与不可预测性在密码学里是一对真实矛盾——测试用固定种子，密钥必须用 CSPRNG。
 
 > **English:** One-way functions plus randomness. Log-time exponentiation, Euler's theorem for correctness, factoring for security. Signatures reverse the keys; hash chains cut integrity checks to log time. Reproducible and unpredictable are opposite requirements, and only one of them may touch key material.
+
+<!-- chapter-projects:begin -->
+## 对应题目 / Problems for this chapter
+
+数学原语与机械密码机：一个验算证明，一个验算状态
+
+| # | 题目 / Problem | 参考代码 | 自动测试 |
+|---|---|---|---|
+| [009](../problems/009-stanford-cs155-crypto.html) | 密码学构件 | 105 行 | 有 |
+| [020](../problems/020-cornell-enigma.html) | Enigma 密码机 | 54 行 | 有 |
+
+每道题的七章解析在 `problems/` 下；验证你的实现只需一条命令：
+
+```bash
+bash scripts/run-problem.sh 009
+```
+
+<!-- chapter-projects:end -->

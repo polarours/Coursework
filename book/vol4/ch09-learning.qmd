@@ -240,6 +240,23 @@ b1[4]   analytic=-1.23e-02   numeric=+2.79e-03
 
 > **English:** Forward is four lines; the difficulty is shape and backward. p − y is what simplification buys. Gradient checking separates bugs from tuning, and the first loss value is a free initialization test.
 
+<!-- chapter-projects:begin -->
+## 对应题目 / Problems for this chapter
+
+本章的梯度检验实测，正来自这道题的参考实现
+
+| # | 题目 / Problem | 参考代码 | 自动测试 |
+|---|---|---|---|
+| [011](../problems/011-stanford-cs231n-neuralnet.html) | 两层神经网络 | 128 行 | 有 |
+
+每道题的七章解析在 `problems/` 下；验证你的实现只需一条命令：
+
+```bash
+bash scripts/run-problem.sh 011
+```
+
+<!-- chapter-projects:end -->
+
 ## 参考来源 / Sources
 
 本章的实测数据来自本仓库，方法论来自 CS231n 的梯度检验一节：

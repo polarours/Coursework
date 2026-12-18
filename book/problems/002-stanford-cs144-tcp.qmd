@@ -25,6 +25,10 @@ Building reliable transport from scratch — segmentation, ACKs, retransmission,
 - 端到端：4 个段完整送达 `the quick brown fox`（19 字节 + SYN/FIN）/ end-to-end delivery verified
 - 详见 [05-调试与测试.md](https://github.com/polarours/Coursework/blob/master/problems/002-stanford-cs144-tcp/05-%E8%B0%83%E8%AF%95%E4%B8%8E%E6%B5%8B%E8%AF%95.md) 中的真实输出与开发中修正的 3 个测试错误
 
+## 对应章节 / Where it lives in the book
+
+本题的概念在正文里是这样讲的：[可靠传输](../vol3/ch07-reliable-transport.html)
+
 ## 七章解析
 
 [题目解读](https://github.com/polarours/Coursework/blob/master/problems/002-stanford-cs144-tcp/01-%E9%A2%98%E7%9B%AE%E8%A7%A3%E8%AF%BB.md) · [设计思路](https://github.com/polarours/Coursework/blob/master/problems/002-stanford-cs144-tcp/02-%E8%AE%BE%E8%AE%A1%E6%80%9D%E8%B7%AF.md) · [逐步实现](https://github.com/polarours/Coursework/blob/master/problems/002-stanford-cs144-tcp/03-%E9%80%90%E6%AD%A5%E5%AE%9E%E7%8E%B0.md) · [正确性与复杂度](https://github.com/polarours/Coursework/blob/master/problems/002-stanford-cs144-tcp/04-%E6%AD%A3%E7%A1%AE%E6%80%A7%E4%B8%8E%E5%A4%8D%E6%9D%82%E5%BA%A6.md) · [调试与测试](https://github.com/polarours/Coursework/blob/master/problems/002-stanford-cs144-tcp/05-%E8%B0%83%E8%AF%95%E4%B8%8E%E6%B5%8B%E8%AF%95.md) · [踩坑清单](https://github.com/polarours/Coursework/blob/master/problems/002-stanford-cs144-tcp/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) · [延伸练习](https://github.com/polarours/Coursework/blob/master/problems/002-stanford-cs144-tcp/07-%E5%BB%B6%E4%BC%B8%E7%BB%83%E4%B9%A0.md)

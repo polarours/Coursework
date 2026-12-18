@@ -16,6 +16,10 @@ number-sections: false
 
 Implement a simplified `ScopedHandle<T>` — a teaching version of `std::unique_ptr` — to learn RAII, the Rule of Five, and move semantics.
 
+## 对应章节 / Where it lives in the book
+
+本题的概念在正文里是这样讲的：[作业工坊](../vol1/ch12-workshop.html)
+
 ## 源码与测试
 
 [题目目录](https://github.com/polarours/Coursework/tree/master/problems/022-cs106l-scoped-handle)　·　[参考实现](https://github.com/polarours/Coursework/tree/master/problems/022-cs106l-scoped-handle/solution)　·　[测试](https://github.com/polarours/Coursework/tree/master/problems/022-cs106l-scoped-handle/tests)

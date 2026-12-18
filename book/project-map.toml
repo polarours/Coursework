@@ -1,0 +1,72 @@
+# Chapter <-> problem map.
+#
+# The book's chapters and the problem archive were two islands: a learner who
+# finished chapter 4 had no pointer to problem 012, and a learner who opened
+# problem 012 had no pointer to chapters 1-4. This file is the single source of
+# both directions. Pairings are a judgement, so they are written by hand here;
+# the links are generated from it by scripts/link-chapters-problems.py so the
+# two directions can never disagree.
+#
+# TOML with no extra dependency: tomllib ships with Python 3.11+.
+#
+# Only problems with a real conceptual home are listed. Fifteen problems
+# (compilers, raytracers, interpreters, standalone data-structure labs) have no
+# matching chapter -- that is a fact about the book's current coverage, not an
+# omission to paper over.
+
+["vol1/ch01-foundations.qmd"]
+why = "一个 malloc 要回答对齐、碎片与元数据布局——第 1 章就是从这一行开始"
+problems = ["006-cmu-csapp-malloc-lab"]
+
+["vol1/ch02-memory.qmd"]
+why = "本章讲的命中率、LRU 与写回，在题目里变成可以运行的统计"
+problems = [
+  "012-ucb-cs61c-cache",
+  "018-mit-6602-lru-cache",
+  "008-cmu-15445-buffer-pool",
+]
+
+["vol1/ch03-processes.qmd"]
+why = "fork 返回两次、exec 不返回——题目把这两句话变成管道与调度"
+problems = [
+  "016-mit-shell",
+  "005-mit-6.1810-xv6",
+]
+
+["vol1/ch12-workshop.qmd"]
+why = "第 12 章用 ScopedHandle 讲 RAII 与移动语义，题目要求写出来"
+problems = ["022-cs106l-scoped-handle"]
+
+["vol2/ch04-search.qmd"]
+why = "搜索、对抗搜索与回溯：同一个状态空间的三种走法"
+problems = [
+  "003-berkeley-cs188-pacman",
+  "014-princeton-cos226-8puzzle",
+  "015-stanford-cs106b-boggle",
+  "027-ccny-csc212-backtracking",
+  "031-ucsc-cse140-pacman-warmup",
+  "032-ucsc-cse140-pacman-search",
+]
+
+["vol2/ch05-graphs.qmd"]
+why = "并查集让 Kruskal 的贪心选择变成近乎常数时间的判定"
+problems = ["021-stanford-kruskal"]
+
+["vol3/ch07-reliable-transport.qmd"]
+why = "本章引的 RFC 9293 / 6298，在题目里要亲手实现一遍"
+problems = ["002-stanford-cs144-tcp"]
+
+["vol3/ch08-consensus.qmd"]
+why = "本章逐字引了 Raft §5.4.2，题目要求把它写出来并通过测试"
+problems = ["001-mit-6.824-raft"]
+
+["vol4/ch09-learning.qmd"]
+why = "本章的梯度检验实测，正来自这道题的参考实现"
+problems = ["011-stanford-cs231n-neuralnet"]
+
+["vol4/ch11-crypto.qmd"]
+why = "数学原语与机械密码机：一个验算证明，一个验算状态"
+problems = [
+  "009-stanford-cs155-crypto",
+  "020-cornell-enigma",
+]

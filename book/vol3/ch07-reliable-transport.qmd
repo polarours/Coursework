@@ -252,6 +252,23 @@ TCP 的 ACK 是**累计确认**：收到 `ackno=1011` 意味着"1000 到 1010 �
 
 > **English:** Sequence numbers absorb reordering and duplication, ACK plus timer absorbs loss, windows bound both buffer and network. Four places demand exactness, and backoff is part of correctness rather than tuning.
 
+<!-- chapter-projects:begin -->
+## 对应题目 / Problems for this chapter
+
+本章引的 RFC 9293 / 6298，在题目里要亲手实现一遍
+
+| # | 题目 / Problem | 参考代码 | 自动测试 |
+|---|---|---|---|
+| [002](../problems/002-stanford-cs144-tcp.html) | 手写 TCP / Build a TCP | 246 行 | 有 |
+
+每道题的七章解析在 `problems/` 下；验证你的实现只需一条命令：
+
+```bash
+bash scripts/run-problem.sh 002
+```
+
+<!-- chapter-projects:end -->
+
 ## 参考来源 / Sources
 
 本章引用的规范条文，按首次出现的顺序：

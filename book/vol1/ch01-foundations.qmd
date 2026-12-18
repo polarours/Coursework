@@ -123,3 +123,20 @@ The first version reused `arrival` for two meanings. The numbers happened to be 
 - 内存分配器的正确性依赖对齐、边界标签与合并条件的精确实现。
 - 调度器的指标需要明确定义；字段语义混淆会让正确的代码变得不可维护。
 - 实测纪律：打印失败不算测试，必须 assert；数字异常时先验证理论预期再改代码。
+
+<!-- chapter-projects:begin -->
+## 对应题目 / Problems for this chapter
+
+一个 malloc 要回答对齐、碎片与元数据布局——第 1 章就是从这一行开始
+
+| # | 题目 / Problem | 参考代码 | 自动测试 |
+|---|---|---|---|
+| [006](../problems/006-cmu-csapp-malloc-lab.html) | CSAPP Malloc Lab | 145 行 | 有 |
+
+每道题的七章解析在 `problems/` 下；验证你的实现只需一条命令：
+
+```bash
+bash scripts/run-problem.sh 006
+```
+
+<!-- chapter-projects:end -->
