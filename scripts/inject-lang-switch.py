@@ -28,7 +28,7 @@ INJECT = r"""<!-- cw-lang-switch:begin -->
 .cw-lang-switch button:first-child { border-radius:5px 0 0 5px; }
 .cw-lang-switch button:last-child { border-radius:0 5px 5px 0; border-left:0; }
 .cw-lang-switch button[aria-pressed="true"] {
-  background:var(--cw-ink,#101b26); color:#fff; border-color:var(--cw-ink,#101b26);
+  background:var(--cw-ink,#101b26); color:var(--cw-bg,#fcfcfa); border-color:var(--cw-ink,#101b26);
 }
 /* Hide Chinese blocks in English mode; hide Latin blocks in Chinese mode. */
 body.cw-en .zh-block, body.cw-en .cjk { display:none !important; }

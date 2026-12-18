@@ -185,7 +185,7 @@ def banner(zh=False):
 
     # bottom stat row with engraved feel
     p.append(f'<line x1="64" y1="330" x2="520" y2="330" stroke="{GRID}" stroke-width="1"/>')
-    stats = [("32", "PROJECTS"), ("22", "ORIGINAL"), ("10", "REAL"), ("7", "CHAPTERS")]
+    stats = [("34", "PROJECTS"), ("22", "ORIGINAL"), ("12", "REAL"), ("7", "CHAPTERS")]
     for i, (num, label) in enumerate(stats):
         x = 64 + i * 116
         p.append(t(x, 372, num, 30, TEAL if i < 3 else AMBER, DISPLAY, 700))
@@ -202,8 +202,8 @@ def strip(zh=False):
     """Compact stat strip for smaller contexts."""
     w, h = 560, 40
     p = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="project counts">']
-    items = ([("32", "道题目"), ("22", "原创精解"), ("10", "真实作业"), ("7", "章解析")] if zh else
-             [("32", "PROJECTS"), ("22", "ORIGINAL"), ("10", "REAL"), ("7", "CHAPTERS")])
+    items = ([("34", "道题目"), ("22", "原创精解"), ("12", "真实作业"), ("7", "章解析")] if zh else
+             [("34", "PROJECTS"), ("22", "ORIGINAL"), ("12", "REAL"), ("7", "CHAPTERS")])
     for i, (num, label) in enumerate(items):
         x = 10 + i * 140
         c = TEAL if i < 3 else AMBER

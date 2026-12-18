@@ -22,6 +22,8 @@ Every line count below is produced by scanning the repository; no estimate is ty
 
 ::: {.callout-note}
 按每小时 40–60 行**新写**代码的学习速度估算，第一行那条路径约需 2–4 小时。这是估算，不是测量——你的实际速度取决于对语言的熟悉程度。真正需要测量的只有一件事：测试有没有通过。
+
+At 40–60 new lines of code per hour, path one is roughly 2–4 hours of work. This is an estimate, not a measurement — your actual pace depends on how well you know the language. The only measured thing is whether the tests pass.
 :::
 
 ## 这个仓库现在是健康的吗 / Is any of this actually verified

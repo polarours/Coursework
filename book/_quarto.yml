@@ -117,6 +117,10 @@ bibliography: references.bib
 
 resources:
   - assets/og-image.png
+  - assets/fonts/space-grotesk-latin.woff2
+  - assets/fonts/inter-latin.woff2
+  - assets/fonts/jetbrains-mono-regular.woff2
+  - assets/fonts/jetbrains-mono-bold.woff2
   - exercises/oj.js
   - exercises/oj.css
   - exercises/problems.json
@@ -124,8 +128,9 @@ resources:
 format:
   html:
     theme:
-      light: [cosmo, styles.scss]
+      # dark first: Quarto reads key order as the default colour scheme
       dark: [darkly, styles-dark.scss]
+      light: [cosmo, styles.scss]
     include-in-header:
       text: |
         <meta property="og:image" content="https://polarours.github.io/Coursework/assets/og-image.png">
@@ -134,6 +139,26 @@ format:
         <meta property="og:type" content="book">
         <meta name="twitter:card" content="summary_large_image">
         <meta name="twitter:image" content="https://polarours.github.io/Coursework/assets/og-image.png">
+        <script>
+          // Quarto's search widget ships an empty placeholder and rebuilds its
+          // input when the layout changes, so put the label back every time.
+          (function () {
+            function label() {
+              var input = document.querySelector("#quarto-search .aa-Input");
+              if (input && !input.getAttribute("placeholder")) {
+                input.setAttribute("placeholder", "Search the atlas…");
+              }
+            }
+            function boot() {
+              label();
+              new MutationObserver(label).observe(document.body, {
+                childList: true, subtree: true, attributes: true, attributeFilter: ["placeholder"]
+              });
+            }
+            if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+            else boot();
+          })();
+        </script>
     toc: true
     toc-depth: 3
     code-fold: true
