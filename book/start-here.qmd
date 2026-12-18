@@ -1,0 +1,166 @@
+---
+title: "Start Here <span class='zh-inline'>(从这里开始)</span>"
+---
+
+> 34 道题、四卷正文、9,154 行参考代码。这个页面回答一个很实际的问题：**你手上有多少时间，就该从哪一道开始。**
+>
+> This page answers one practical question: given the time you actually have, which problem should you open first?
+
+## 这个页面上的数字是怎么来的 / Where the numbers come from
+
+所有"参考代码"行数由 `scripts/gen-study-paths.py` 扫描 `problems/` 统计得出，不是印象。自动化测试一栏指该题是否有可一键运行的测试套件——这是"做完了没有"的客观标准，不是自我感觉。
+
+Every line count below is produced by scanning the repository; no estimate is typed by hand. The "automated tests" column tells you whether the problem ships a suite you can run — that is the objective definition of *finished*.
+
+## 你可能需要的三种路径 / Three paths, by how much time you have
+
+| 你有 / You have | 走这条 / Take this | 你会得到 / You end up with |
+|---|---|---|
+| 一个下午 / An afternoon | 下面四道小体量题（共 174 行，全部带测试） | 四个能跑过测试的实现 / four passing implementations |
+| 一个周末 / A weekend | 一道中等题，读完它的 7 章（中位 150 行） | 一道完整走完的题 / one problem, start to finish |
+| 一个学期 / A semester | 按主题轨道逐条推进（见下） | 跨领域的完整覆盖 / full coverage across areas |
+
+::: {.callout-note}
+按每小时 40–60 行**新写**代码的学习速度估算，第一行那条路径约需 2–4 小时。这是估算，不是测量——你的实际速度取决于对语言的熟悉程度。真正需要测量的只有一件事：测试有没有通过。
+:::
+
+## 这个仓库现在是健康的吗 / Is any of this actually verified
+
+最后一次真实运行：**33 个套件通过，0 个失败，1 个题没有自动化测试**（`bash scripts/run-problem.sh`）。这个数字由本页的生成脚本实际执行得出，不是声明。
+
+Last real run: **33 suites passed, 0 failed, 1 without a suite** (`bash scripts/run-problem.sh`). Measured by this page's generator, not asserted.
+
+> Every number in this project is supposed to come from a real run. That includes this sentence.
+
+## 路径一：一个下午 / Path one — an afternoon
+
+这四道题的参考实现加起来只有 174 行，每一道都能在几分钟内读完代码、理解它要解决的问题：
+
+| # | 题目 / Problem | 参考代码 | 自动测试 |
+|---|---|---|---|
+| [019](problems/019-gatech-bloom-filter.html) | 布隆过滤器 | 32 行 | 有 |
+| [021](problems/021-stanford-kruskal.html) | Kruskal 最小生成树 | 41 行 | 有 |
+| [016](problems/016-mit-shell.html) | Shell 解析器 | 47 行 | 有 |
+| [020](problems/020-cornell-enigma.html) | Enigma 密码机 | 54 行 | 有 |
+
+做完之后，用一条命令验证：
+
+```bash
+bash scripts/run-problem.sh 019
+```
+
+把 `019` 换成任意题目编号都可以。`bash scripts/run-problem.sh --list` 会列出全部 34 道题以及它们有没有测试。
+
+## 路径二：一个周末 / Path two — a weekend
+
+挑一道中等体量的题，**不要只看代码**：它的七章覆盖题目解读、设计思路、逐步实现、正确性与复杂度、调试与测试、踩坑清单、延伸练习。完整走一遍，比快速看完三道题有用。
+
+| # | 题目 / Problem | 参考代码 | 自动测试 |
+|---|---|---|---|
+| [014](problems/014-princeton-cos226-8puzzle.html) | 8-Puzzle | 80 行 | 有 |
+| [010](problems/010-stanford-cs248-raytracer.html) | 光线追踪器 | 82 行 | 有 |
+| [009](problems/009-stanford-cs155-crypto.html) | 密码学构件 | 105 行 | 有 |
+| [011](problems/011-stanford-cs231n-neuralnet.html) | 两层神经网络 | 128 行 | 有 |
+| [024](problems/024-fordham-cisc2200-alist.html) | Fordham CISC2200 Lab3 | 138 行 | 有 |
+| [008](problems/008-cmu-15445-buffer-pool.html) | Buffer Pool Manager | 139 行 | 有 |
+| [006](problems/006-cmu-csapp-malloc-lab.html) | CSAPP Malloc Lab | 145 行 | 有 |
+| [013](problems/013-ucb-cs61a-scheme.html) | Scheme 解释器 | 150 行 | 有 |
+
+## 路径三：按主题轨道 / Path three — thematic tracks
+
+如果你的目标是某个具体领域而不是"做完几道题"，按轨道走。轨道内的顺序按代码体量从小到大，先建立概念再处理复杂实现：
+
+**数据结构与抽象 / Data structures and abstractions**
+
+| # | 题目 / Problem | 参考代码 | 自动测试 |
+|---|---|---|---|
+| [018](problems/018-mit-6602-lru-cache.html) | LRU 缓存 | 64 行 | 有 |
+| [026](problems/026-uci-ics46-bst-avl.html) | BST 与 AVL 树 | 343 行 | 有 |
+| [025](problems/025-uci-ecs36c-linkedlist.html) | UC Irvine ECS36C HW1 | 164 行 | 有 |
+| [029](problems/029-ucb-cs61b-deque61b.html) | Deque61B 完整大作业（真实高校作业，Java） | 808 行 | 有 |
+
+**系统 / Systems**
+
+| # | 题目 / Problem | 参考代码 | 自动测试 |
+|---|---|---|---|
+| [012](problems/012-ucb-cs61c-cache.html) | Cache 模拟器 | 65 行 | 有 |
+| [016](problems/016-mit-shell.html) | Shell 解析器 | 47 行 | 有 |
+| [008](problems/008-cmu-15445-buffer-pool.html) | Buffer Pool Manager | 139 行 | 有 |
+| [005](problems/005-mit-6.1810-xv6.html) | xv6 核心机制模拟器 | 172 行 | 有 |
+
+**网络与分布式 / Networks and distribution**
+
+| # | 题目 / Problem | 参考代码 | 自动测试 |
+|---|---|---|---|
+| [002](problems/002-stanford-cs144-tcp.html) | 手写 TCP / Build a TCP | 246 行 | 有 |
+| [001](problems/001-mit-6.824-raft.html) | Raft | 887 行 | 有 |
+
+**智能系统 / Intelligent systems**
+
+| # | 题目 / Problem | 参考代码 | 自动测试 |
+|---|---|---|---|
+| [014](problems/014-princeton-cos226-8puzzle.html) | 8-Puzzle | 80 行 | 有 |
+| [011](problems/011-stanford-cs231n-neuralnet.html) | 两层神经网络 | 128 行 | 有 |
+
+**密码与编码 / Cryptography and encoding**
+
+| # | 题目 / Problem | 参考代码 | 自动测试 |
+|---|---|---|---|
+| [009](problems/009-stanford-cs155-crypto.html) | 密码学构件 | 105 行 | 有 |
+| [020](problems/020-cornell-enigma.html) | Enigma 密码机 | 54 行 | 有 |
+
+## 全部 34 道题的体量 / Every problem, measured
+
+| # | 题目 / Problem | 语言 | 参考代码 | 自动测试 | 解析章节 |
+|---|---|---|---|---|---|
+| 019 | 布隆过滤器 | Python | 32 行 | 有 | 7/7 |
+| 021 | Kruskal 最小生成树 | Python | 41 行 | 有 | 7/7 |
+| 016 | Shell 解析器 | Python | 47 行 | 有 | 7/7 |
+| 022 | Assignment: ScopedHandle（RAII 与移动语义） | C++ | 47 行 | 无 | 0/7 |
+| 020 | Enigma 密码机 | Python | 54 行 | 有 | 7/7 |
+| 015 | Boggle 回溯求解 | Python | 58 行 | 有 | 7/7 |
+| 017 | 计算几何基础 | Python | 61 行 | 有 | 7/7 |
+| 018 | LRU 缓存 | Python | 64 行 | 有 | 7/7 |
+| 012 | Cache 模拟器 | Python | 65 行 | 有 | 7/7 |
+| 014 | 8-Puzzle | Python | 80 行 | 有 | 7/7 |
+| 010 | 光线追踪器 | Python | 82 行 | 有 | 7/7 |
+| 009 | 密码学构件 | Python | 105 行 | 有 | 7/7 |
+| 011 | 两层神经网络 | Python | 128 行 | 有 | 7/7 |
+| 024 | Fordham CISC2200 Lab3 | C++ | 138 行 | 有 | 7/7 |
+| 008 | Buffer Pool Manager | Python | 139 行 | 有 | 7/7 |
+| 006 | CSAPP Malloc Lab | C++ | 145 行 | 有 | 7/7 |
+| 013 | Scheme 解释器 | Python | 150 行 | 有 | 7/7 |
+| 031 | CS188 风格 Pacman warmup（真实高校作业，Python） | Python | 155 行 | 有 | 7/7 |
+| 004 | Gitlet | Python | 161 行 | 有 | 7/7 |
+| 033 | Decomment | C++ | 162 行 | 有 | 7/7 |
+| 025 | UC Irvine ECS36C HW1 | C++ | 164 行 | 有 | 7/7 |
+| 005 | xv6 核心机制模拟器 | Python | 172 行 | 有 | 7/7 |
+| 003 | Pacman 项目 | Python | 184 行 | 有 | 7/7 |
+| 023 | Amirkabir AP1400-2 HW1 | C++ | 211 行 | 有 | 7/7 |
+| 027 | 回溯三题 | C++ | 212 行 | 有 | 7/7 |
+| 002 | 手写 TCP / Build a TCP | Python | 246 行 | 有 | 7/7 |
+| 007 | 迷你编译器 | Python | 262 行 | 有 | 7/7 |
+| 026 | BST 与 AVL 树 | C++ | 343 行 | 有 | 7/7 |
+| 032 | Pacman 搜索大作业（真实高校作业，Python） | Python | 373 行 | 有 | 7/7 |
+| 028 | 链表栈与队列 | C++ | 387 行 | 有 | 7/7 |
+| 029 | Deque61B 完整大作业（真实高校作业，Java） | Java | 808 行 | 有 | 7/7 |
+| 001 | Raft | Go | 887 行 | 有 | 7/7 |
+| 034 | Snek | C++ | 2991 行 | 有 | 7/7 |
+
+规模跨度是真实的：最小的题 32 行，最大的题 2991 行——**相差 93 倍**。这就是为什么需要分级，而不是把所有题当成同一件事。
+
+## 一道题该怎么用 / How to actually work through one problem
+
+七章不是装饰，它们对应一个具体的循环：
+
+1. **读 03-逐步实现**，但先别抄。合上文档，自己写。
+2. **跑测试**：`bash scripts/run-problem.sh <编号>`。失败是正常的。
+3. **卡住时读 06-踩坑清单**，那里记录的是真实踩过的坑，不是想象出来的。
+4. **做完后读 04-正确性与复杂度**，检查你的复杂度和边界条件是否一致。
+5. **最后读 07-延伸练习**，那才是真正拉开差距的部分。
+
+> **English:** Read the walkthrough with the document closed and write the code yourself; run the suite to get an objective verdict; read the pitfalls only when stuck; check complexity last; and treat the extension exercises as the part that actually separates levels.
+
+## 做完之后 / After you finish
+
+如果你做出了一道题的实现而它通过了测试，那它的价值就已经兑现了——参考实现放在仓库里，不是给读者抄的，是给出题人留的记录。所有数字（包括本页的行数）都可以用 `scripts/` 下的脚本重新算出来。

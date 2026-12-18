@@ -10,6 +10,7 @@ book:
   license: "CC BY-NC-SA 4.0"
   chapters:
     - index.qmd
+    - start-here.qmd
     # 卷一：系统基础 / Volume I: Systems Foundations
     - part: "Volume I · Systems Foundations"
       chapters:
