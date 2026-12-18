@@ -19,6 +19,18 @@ def rowsum(A: list[list[float]]) -> list[float]:
     return [sum(row) for row in A]
 
 
+def colsum(A: list[list[float]]) -> list[float]:
+    """Sum down the columns of an n x m matrix, giving m values.
+
+    A bias gradient is dL/db[c] = sum over samples of dS[i][c], which is a
+    column sum. Using rowsum here instead yields the per-sample row sums; for
+    softmax those are identically zero, so the biases silently never train.
+    """
+    if not A:
+        return []
+    return [sum(row[c] for row in A) for c in range(len(A[0]))]
+
+
 def softmax(scores: list[list[float]]) -> list[list[float]]:
     out = []
     for row in scores:
@@ -64,7 +76,7 @@ class TwoLayerNet:
         # W2 梯度：dW2[h][c] = sum_i A1[i][h] * dS[i][c]
         H, C = len(self.W2), len(self.W2[0])
         dW2 = [[sum(A1[i][h] * dS[i][c] for i in range(n)) for c in range(C)] for h in range(H)]
-        db2 = rowsum(dS)
+        db2 = colsum(dS)
         # 反向过全连接层：dA1 = dS @ W2^T，W2^T 形状为 C×H
         W2_T = [[self.W2[h][c] for h in range(H)] for c in range(C)]
         dA1 = matmul(dS, W2_T)  # n×C @ C×H -> n×H
@@ -72,7 +84,7 @@ class TwoLayerNet:
         dZ1 = [[dA1[i][h] if Z1[i][h] > 0 else 0.0 for h in range(H)] for i in range(n)]
         D, _ = len(self.W1), len(self.W1[0])
         dW1 = [[sum(X[i][d] * dZ1[i][h] for i in range(n)) for h in range(H)] for d in range(D)]
-        db1 = rowsum(dZ1)
+        db1 = colsum(dZ1)
         # SGD 更新
         for d in range(D):
             for h in range(H):

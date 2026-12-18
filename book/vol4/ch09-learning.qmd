@@ -89,9 +89,57 @@ db1 = dS1.sum(axis=0)    # H
 2. **`h` 取 1e-4 到 1e-6**。太小会被浮点误差淹没（`L(θ+h)` 与 `L(θ−h)` 的差可能小于机器精度），太大则截断误差显著。
 3. **相对误差，不是绝对误差**。比较 `|g_num − g_ana| / max(1e-8, |g_num| + |g_ana|)`，阈值 1e-6 到 1e-4。绝对误差在大梯度上会误报，在小梯度上会漏报。
 
-本项目的实现里 `W1`、`W2` 的梯度都通过了 1e-6 的检验——**这一步通过之后，任何训练异常都可以排除"公式写错"这一项**。
+### 实测：h 到底该取多少 / Where the step size actually sits
 
-> **English:** Numerical gradients know nothing about backprop, so agreement proves the analytic gradient matches the loss surface. Use central differences, h around 1e-5, and a relative tolerance.
+把 011 的网络（4-5-3，6 个样本，43 个参数）逐个参数扫一遍 `h`：
+
+| h | 最大相对误差 | 平均相对误差 | 跨过折点的参数 |
+|---|---|---|---|
+| 1e-2 | 5.82e-3 | 3.83e-4 | 8 |
+| 1e-3 | 5.79e-5 | 3.18e-6 | 1 |
+| 1e-4 | 5.81e-7 | 3.12e-8 | 0 |
+| **1e-5** | **1.75e-8** | **1.41e-9** | 0 |
+| 1e-6 | 3.68e-7 | 2.12e-8 | 0 |
+| 1e-7 | 2.98e-6 | 1.94e-7 | 0 |
+| 1e-8 | 2.79e-5 | 1.53e-6 | 0 |
+| 1e-9 | 3.36e-4 | 2.12e-5 | 0 |
+
+**这是一个 V 形，不是"越小越好"**。左侧（`h` 大）是差分公式的截断误差，`O(h²)`——`h` 每降一个数量级，误差降两个数量级（5.82e-3 → 5.79e-5 → 5.81e-7，精确符合）。右侧（`h` 小）是浮点抵消：`L(θ+h)` 与 `L(θ−h)` 的差逐渐淹没在舍入误差里，误差按 `O(1/h)` 回升（1e-7 到 1e-9 涨了约 100 倍）。谷底在 1e-5。
+
+教材说"取 1e-4 到 1e-6"，是因为不同网络的曲率和损失量级不同，谷底会移动——但**先扫一遍再定 `h`**，比记住一个数字可靠。
+
+### 这个检验抓到了一个真实的 bug / What it caught
+
+这一节原来写着"`W1`、`W2` 的梯度都通过了 1e-6 的检验"。这句话当时是真的，问题在于**它只测了权重**。
+
+补上 bias 之后，43 个参数里有 6 个立刻失败：
+
+```text
+b2[2]   analytic=+1.39e-17   numeric=+2.33e-04
+b1[4]   analytic=-1.23e-02   numeric=+2.79e-03
+```
+
+追下去，`db2` 算的是 `rowsum(dS)`——对**每一行**求和。但 bias 的梯度是 `dL/db[c] = Σ_i dS[i][c]`，对**每一列**求和。而 softmax 的行和恒为 1，减掉 one-hot 之后恒为 0：**`rowsum` 返回的永远是零向量，bias 从头到尾没被训练过**。
+
+网络照样收敛到 0.967，因为权重还能学；代价是决策边界被迫过原点。修掉那一行（`rowsum` → `colsum`）之后：
+
+| | 修复前 | 修复后 |
+|---|---|---|
+| 梯度检验 | 6 个参数失败 | 43 个全部通过 |
+| 最终 loss | 0.1248 | **0.0793** |
+| 准确率 | 0.967（错 6 个） | **0.983（错 3 个）** |
+
+**教训不是"要仔细读代码"，而是"梯度检验的覆盖面比精度更重要"**。测了 37 个参数全部通过，比漏掉的 6 个更有欺骗性——因为它给出的是一个完整的、错误的信心。检验必须覆盖**每一个**可训练参数，包括 bias、包括归一化层的缩放因子。
+
+### ReLU 让一部分参数永远对不上 / Where the check cannot help
+
+`h` 较大时上表有"跨过折点的参数"。原因是 ReLU 在 0 处不可导：`unit 4` 有一个样本的预激活值是 `0.0007`，`h = 1e-2` 的扰动直接把它推到负侧。这时解析梯度（0，因为当前在死侧）和数值梯度（非 0，因为扰动后激活了）**都对**，只是它们描述的不是同一件事。
+
+**判定可以做到精确，不用猜**：前向时记下每个预激活值的符号，在 `f(θ+h)` 和 `f(θ−h)` 时再记一次，只要有任何一位翻转，这次差分就跨过了折点，直接排除。上表"跨过折点的参数"一列就是这么数出来的——`h = 1e-2` 时有 8 个，`h = 1e-4` 时一个都没有。
+
+注意别把排除当成通过。硬要那 8 个参数"达标"，只能把 `h` 调到碰巧不跨折点为止——那不是验证，是拟合检验本身。
+
+> **English:** Numerical gradients know nothing about backprop, so agreement proves the analytic gradient matches the loss surface. Sweep h rather than trusting a constant: the error is V-shaped, truncation on one side and cancellation on the other. And check every parameter — this chapter's check passed on all weights while the biases were silently never trained.
 
 ![前向四步、反向四步，每步都带着形状](../figures/backprop.svg){#fig-backprop width=100%}
 
@@ -103,19 +151,21 @@ db1 = dS1.sum(axis=0)    # H
 [nn] dataset: 180 samples, 3 classes
 [nn] initial loss=1.0865 acc=0.339
   epoch    0 loss=1.0865 acc=0.339
-  epoch  100 loss=0.7960 acc=0.528
-  epoch  200 loss=0.4503 acc=0.911
-  epoch  300 loss=0.3897 acc=0.861
-  epoch  400 loss=0.2926 acc=0.883
-  epoch  500 loss=0.1720 acc=0.961
-  epoch  599 loss=0.1248 acc=0.967
+  epoch  100 loss=0.6465 acc=0.711
+  epoch  200 loss=0.4962 acc=0.772
+  epoch  300 loss=0.2857 acc=0.878
+  epoch  400 loss=0.3707 acc=0.844
+  epoch  500 loss=0.1103 acc=0.978
+  epoch  599 loss=0.0793 acc=0.983
 ```
 
 **第一行藏着一个可验证的判断**：3 类均匀随机猜测的交叉熵是 `ln 3 = 1.0986`。实测初始 loss 是 1.0865，比它低 0.012——说明初始化让网络对类别有极微弱的偏好，但基本等于"什么都不知道"。如果初始 loss 明显偏离这个值（比如 0.3 或 5.0），几乎一定是初始化或标签处理有问题，而不是训练策略。
 
-第 200 到 300 个 epoch 之间，loss 继续下降（0.4503 → 0.3897）但准确率回落（0.911 → 0.861）。**这不是 bug**：loss 是连续的概率质量，准确率是 0/1 判定，两者在决策边界附近会短暂背离。只看准确率会误判为"训练变差"。
+**这份输出是修掉上一节那个 bias bug 之后的结果**。修复前同一条命令报的是 loss 0.1248、准确率 0.967；修复后是 0.0793、0.983。改动的只有一行求和方向，而差别是 3 个样本。
 
-到 600 个 epoch，loss 0.1248、准确率 0.967——180 个样本里错 6 个。
+第 300 到 400 个 epoch 之间，loss 从 0.2857 反弹到 0.3707，准确率从 0.878 掉到 0.844。**训练曲线不是单调的**：一次反弹不说明代码坏了，它通常意味着学习率相对当前曲率偏大，参数跨过了谷底又荡回来。判断要看趋势，不要看相邻两点——如果每次反弹后都能继续下降，那是振荡；如果再也回不去，那才是发散。
+
+到 600 个 epoch，loss 0.0793、准确率 0.983——180 个样本里错 3 个。
 
 ## 调参之前先分清两类问题 / Separate the two kinds of problem
 
@@ -189,3 +239,33 @@ db1 = dS1.sum(axis=0)    # H
 两层网络的前向只需四行，难点全在形状与反向。softmax 交叉熵的梯度化简为 `p − y`，这是数学化简在代码里的直接收益。梯度检验用与反向无关的数值差分证明公式正确，是唯一能把"实现错误"和"训练动态"分开的手段。真实曲线显示：初始 loss 接近 `ln C` 说明初始化健康；loss 与准确率会短暂背离；震荡属于第二类问题，处理方式是调超参而不是改代码。
 
 > **English:** Forward is four lines; the difficulty is shape and backward. p − y is what simplification buys. Gradient checking separates bugs from tuning, and the first loss value is a free initialization test.
+
+## 参考来源 / Sources
+
+本章的实测数据来自本仓库，方法论来自 CS231n 的梯度检验一节：
+
+- **实测数据**：`problems/011-stanford-cs231n-neuralnet/tests/gradient_check.py`。43 个参数 × 8 个 `h`，全部数字由上表那条命令产生，可用 `python3 tests/gradient_check.py` 复现。
+- **CS231n, "Neural Networks Part 3: Learning and Evaluation"**，Gradient Checks 一节（<https://cs231n.github.io/neural-networks-3/>）。
+
+CS231n 关于中心差分的原话：
+
+> This requires you to evaluate the loss function twice to check every single dimension of the gradient (so it is about 2 times as expensive), but the gradient approximation turns out to be much more precise.
+
+关于折点，它给了一个比本章 `Z1 = 0.0007` 更极端的例子：
+
+> Consider gradient checking the ReLU function at x = -1e6. Since x < 0, the analytic gradient at this point is exactly zero. However, the numerical gradient would suddenly compute a non-zero gradient because f(x+h) might cross over the kink (e.g. if h > 1e-6) and introduce a non-zero contribution.
+
+本章的符号翻转检测也来自这里：
+
+> Note that it is possible to know if a kink was crossed in the evaluation of the loss. This can be done by keeping track of the identities of all "winners" in a function of form max(x,y); That is, was x or y higher during the forward pass. If the identity of at least one winner changes when evaluating f(x+h) and then f(x-h), then a kink was crossed and the numerical gradient will not be exact.
+
+它给出的阈值表与本章实测一致（本章最优 `h` 处 1.75e-8，落在"should be happy"区间）：
+
+> - relative error > 1e-2 usually means the gradient is probably wrong
+> - 1e-2 > relative error > 1e-4 should make you feel uncomfortable
+> - 1e-4 > relative error is usually okay for objectives with kinks. But if there are no kinks (e.g. use of tanh nonlinearities and softmax), then 1e-4 is too high.
+> - 1e-7 and less you should be happy.
+
+**但 CS231n 没有说的是本章那一节的主题**：它列出了相对误差公式，却没强调"必须覆盖每一个参数"。这个网络的权重全部通过、bias 全部失败，恰好落在它的建议之外。
+
+> **English:** The measured numbers come from this repository; the method comes from CS231n's gradient-check section, quoted verbatim above. What that section does not say is the lesson this chapter learned the hard way: a check that passes on every weight while every bias silently fails is worse than no check at all, because it produces complete and wrong confidence.

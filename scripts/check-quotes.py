@@ -33,6 +33,13 @@ def normalise(text):
     # bullet markers are layout, not wording; groff prints "•", markdown prints "-"
     text = re.sub(r"[•▪‣·]\s*", " ", text)
     text = re.sub(r"(?:^|\s)-\s+", " ", text)
+    # HTML-rendered math keeps its LaTeX delimiters, sometimes doubled by
+    # markdown escaping: \(x + h\) or \\(x + h\\) both reduce to "x + h".
+    # Replace with nothing, not a space: "\\(x = -1e6\\)." must become
+    # "x = -1e6." and not "x = -1e6 ."
+    text = re.sub(r"\\+[()\[\]]", "", text)
+    # ...and drop the space that the removed delimiter left before punctuation
+    text = re.sub(r"\s+([.,;:])", r"\1", text)
     # rejoin words split by hyphenation, including across a page break — the
     # Figure 8 caption straddles one in the PDF, so "Fig-" + page break + "ure 8"
     text = re.sub(r"-\s*[\n\f]\s*", "", text)

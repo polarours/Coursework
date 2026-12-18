@@ -19,7 +19,7 @@ number-sections: false
 
 ## 实测结果
 
-- 600 轮训练 loss 1.0865→0.1248，准确率 0.339→0.967。
+- 600 轮训练 loss 1.0865→0.0793，准确率 0.339→0.983。
 - 详见 [05-调试与测试.md](https://github.com/polarours/Coursework/blob/master/problems/011-stanford-cs231n-neuralnet/05-%E8%B0%83%E8%AF%95%E4%B8%8E%E6%B5%8B%E8%AF%95.md) 的真实输出
 
 ## 七章解析
