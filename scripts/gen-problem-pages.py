@@ -354,6 +354,10 @@ def update_quarto_yml(slugs):
     text = open(yml_path, encoding="utf-8").read()
     block = ["    - part: \"Problems (题目档案)\"", "      chapters:",
              "        - problems/index.qmd"]
+    # The debugging index lives in this part but is not a problem page; without
+    # this line the rewrite below silently drops it from the book.
+    if os.path.exists(os.path.join(ROOT, "book", "debug-index.qmd")):
+        block.append("        - debug-index.qmd")
     block += [f"        - problems/{s}.qmd" for s in sorted(slugs)]
     new_block = "\n".join(block)
     pattern = re.compile(

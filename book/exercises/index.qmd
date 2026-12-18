@@ -11,6 +11,19 @@ Write Python in the browser and run it against the repository's own reference an
 > 在浏览器里写 Python，直接拿仓库里参考实现的真实输出来判题。不需要账号、没有后端：Python 跑在 Pyodide 的 WebAssembly 沙箱里，期望值由 `scripts/gen-oj-problems.py` 执行真实 solution 生成，代码保存在本机浏览器。用「导出进度」可以把代码搬到另一台机器。
 
 **Works offline after the first load?** No — Pyodide is fetched from a CDN once (~10 MB) and then cached by the browser. Everything else is served from this site.
+
+> **如果 CDN 连不上**：这三题在本仓库里都有完整版本，克隆后可以直接跑测试
+>
+> **If the CDN is unreachable**, all three topics exist as full problems with a local suite:
+
+```bash
+bash scripts/run-problem.sh 014   # 8-Puzzle 可解性 / solvability
+bash scripts/run-problem.sh 018   # LRU 缓存 / LRU cache
+bash scripts/run-problem.sh 021   # Kruskal 最小生成树 / MST
+```
+
+这一页每题只判一个窄技能；仓库里的题目是完整作业，范围更大。
+The page judges one narrow skill per topic; the repository problems are the full assignments.
 :::
 
 ```{=html}

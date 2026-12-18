@@ -71,6 +71,7 @@ book:
     - part: "Problems (题目档案)"
       chapters:
         - problems/index.qmd
+        - debug-index.qmd
         - problems/001-mit-6.824-raft.qmd
         - problems/002-stanford-cs144-tcp.qmd
         - problems/003-berkeley-cs188-pacman.qmd

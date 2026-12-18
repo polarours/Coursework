@@ -1,0 +1,261 @@
+---
+title: "Debugging Index <span class='zh-inline'>(调试索引)</span>"
+number-sections: false
+---
+
+> 这一页不是按题号组织的，而是按**你此刻看到的现象**组织。卡住的时候，没人会想"我去翻 034 的第六章"，人会想"我的输出多了个换行"。
+>
+> Organized by the symptom you are staring at, not by problem number.
+
+152 条踩坑记录来自 33 道题的 `06-踩坑清单.md`，全部是参考实现在开发过程中真实遇到并修掉的问题。分组是按标题里的关键词做的启发式分类，**同一条可能出现在多组**（一个越界既是崩溃也是边界问题），共有 149 条至少落进一组。
+
+These are real bugs met while writing the reference implementations, grouped by
+keyword heuristics over their headings. One entry may appear in several groups,
+because a bounds bug is both a crash and an edge case. 149 of 152
+entries fall into at least one group.
+
+## 怎么用这一页 / How to use it
+
+1. 找到和你症状最接近的一组，扫一眼条目标题。
+2. 命中之后打开那条记录的原始文件——它给你的不只是现象，还有**当时怎么发现的**和**怎么验证修好了**。
+3. 如果你的症状不在任何一组里，说明这个坑我们还没踩过。那不是你的问题。
+
+## 分组
+
+### 崩溃、越界与生命周期 / Crashes, bounds and lifetimes（19 条）
+
+| 题 | 症状 |
+|---|---|
+| [005](https://github.com/polarours/Coursework/blob/master/problems/005-mit-6.1810-xv6/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 伙伴合并条件过宽 / Over-permissive coalescing |
+| [005](https://github.com/polarours/Coursework/blob/master/problems/005-mit-6.1810-xv6/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 忽略 double-free / Ignoring double-free |
+| [006](https://github.com/polarours/Coursework/blob/master/problems/006-cmu-csapp-malloc-lab/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 第一个块的 header 越界 / First block header out of bounds |
+| [006](https://github.com/polarours/Coursework/blob/master/problems/006-cmu-csapp-malloc-lab/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 合并第一个/最后一个块 / Coalescing boundary blocks |
+| [006](https://github.com/polarours/Coursework/blob/master/problems/006-cmu-csapp-malloc-lab/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 对齐被起始偏移破坏 / Alignment broken by start offset |
+| [006](https://github.com/polarours/Coursework/blob/master/problems/006-cmu-csapp-malloc-lab/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | footer 遗漏 / Missing footer update |
+| [012](https://github.com/polarours/Coursework/blob/master/problems/012-ucb-cs61c-cache/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 块对齐 / Block alignment |
+| [018](https://github.com/polarours/Coursework/blob/master/problems/018-mit-6602-lru-cache/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 哨兵节点 |
+| [024](https://github.com/polarours/Coursework/blob/master/problems/024-fordham-cisc2200-alist/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 浅拷贝 double free / Shallow-copy double free |
+| [025](https://github.com/polarours/Coursework/blob/master/problems/025-uci-ecs36c-linkedlist/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 移动构造忘置空 / Move without nulling |
+| [028](https://github.com/polarours/Coursework/blob/master/problems/028-clemson-cpsc2121-liststack-queue/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 缺 return 的 UB 是最阴的 bug / Missing return, silent UB |
+| [029](https://github.com/polarours/Coursework/blob/master/problems/029-ucb-cs61b-deque61b/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | loitering 引用 / Loitering references |
+| [030](https://github.com/polarours/Coursework/blob/master/problems/030-umd-cmsc132-submitserver/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 序号 1-based / Submission numbers are 1-based |
+| [032](https://github.com/polarours/Coursework/blob/master/problems/032-ucsc-cse140-pacman-search/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | BFS 双重去重（本作业开发中的真实 bug）/ Double dedup, the real bug |
+| [032](https://github.com/polarours/Coursework/blob/master/problems/032-ucsc-cse140-pacman-search/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | submodule pin tag 的写法 / pinning a tag |
+| [033](https://github.com/polarours/Coursework/blob/master/problems/033-princeton-cos217-decomment/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 重处理字符时重复计数行号 / Double-counting the newline |
+| [034](https://github.com/polarours/Coursework/blob/master/problems/034-ucb-cs61c-snek/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 只 free 外层指针 / Freeing only the outer pointer |
+| [034](https://github.com/polarours/Coursework/blob/master/problems/034-ucb-cs61c-snek/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 单测重复链接 game.c / Double-linking game.c |
+| [034](https://github.com/polarours/Coursework/blob/master/problems/034-ucb-cs61c-snek/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | `realloc` 后继续用旧指针 / Using the stale pointer after realloc |
+
+### 并发、卡住与不终止 / Concurrency, hangs and non-termination（5 条）
+
+| 题 | 症状 |
+|---|---|
+| [001](https://github.com/polarours/Coursework/blob/master/problems/001-mit-6.824-raft/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 数据竞争 / Data races |
+| [001](https://github.com/polarours/Coursework/blob/master/problems/001-mit-6.824-raft/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 心跳与选举超时太接近 / Heartbeat too close to election timeout |
+| [002](https://github.com/polarours/Coursework/blob/master/problems/002-stanford-cs144-tcp/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 零窗口死锁 / Zero-window deadlock |
+| [009](https://github.com/polarours/Coursework/blob/master/problems/009-stanford-cs155-crypto/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 朴素模幂溢出/超时 / Naive modular exponentiation |
+| [034](https://github.com/polarours/Coursework/blob/master/problems/034-ucb-cs61c-snek/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 忘记 `find_head` 的终止前提 / Assuming find_head always terminates |
+
+### 结果不可复现 / Non-reproducible results（10 条）
+
+| 题 | 症状 |
+|---|---|
+| [003](https://github.com/polarours/Coursework/blob/master/problems/003-berkeley-cs188-pacman/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 结果不可复现 / Non-reproducible results |
+| [004](https://github.com/polarours/Coursework/blob/master/problems/004-berkeley-cs61b-gitlet/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 时间戳用真实时间导致 uid 不稳定 / Real timestamps make uids unstable |
+| [008](https://github.com/polarours/Coursework/blob/master/problems/008-cmu-15445-buffer-pool/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 淘汰时忘记清页表 / Stale page_table entry |
+| [009](https://github.com/polarours/Coursework/blob/master/problems/009-stanford-cs155-crypto/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 固定种子导致重复素数 / Fixed seed yields identical primes |
+| [026](https://github.com/polarours/Coursework/blob/master/problems/026-uci-ics46-bst-avl/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 高度缓存的失效窗口 / Stale cached heights |
+| [029](https://github.com/polarours/Coursework/blob/master/problems/029-ucb-cs61b-deque61b/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 缩容阈值抖动 / Shrink-threshold thrashing |
+| [031](https://github.com/polarours/Coursework/blob/master/problems/031-ucsc-cse140-pacman-warmup/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | `if price` 吞掉 0.0 单 / truthiness swallows a zero order |
+| [032](https://github.com/polarours/Coursework/blob/master/problems/032-ucsc-cse140-pacman-search/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | `Position(row, col)` 参数顺序 / the (row, col) order |
+| [034](https://github.com/polarours/Coursework/blob/master/problems/034-ucb-cs61c-snek/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 默认分支重复初始化蛇 / Initializing snakes twice |
+| [034](https://github.com/polarours/Coursework/blob/master/problems/034-ucb-cs61c-snek/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | `realloc` 后继续用旧指针 / Using the stale pointer after realloc |
+
+### 差一点：边界、回绕与 off-by-one / Off by one, wrapping and edges（21 条）
+
+| 题 | 症状 |
+|---|---|
+| [001](https://github.com/polarours/Coursework/blob/master/problems/001-mit-6.824-raft/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 日志截断漏掉后缀 / Truncation misses the suffix |
+| [001](https://github.com/polarours/Coursework/blob/master/problems/001-mit-6.824-raft/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | `nextIndex` 下溢 / nextIndex underflow |
+| [002](https://github.com/polarours/Coursework/blob/master/problems/002-stanford-cs144-tcp/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 忘记 SYN/FIN 占序列号 / Forgetting SYN/FIN consume seqnos |
+| [002](https://github.com/polarours/Coursework/blob/master/problems/002-stanford-cs144-tcp/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 32 位回绕用普通比较 / Using plain comparison on wrapping seqnos |
+| [004](https://github.com/polarours/Coursework/blob/master/problems/004-berkeley-cs61b-gitlet/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 空暂存区也能提交 / Empty staging commit |
+| [004](https://github.com/polarours/Coursework/blob/master/problems/004-berkeley-cs61b-gitlet/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 分支与 HEAD 脱节 / Branch and HEAD out of sync |
+| [006](https://github.com/polarours/Coursework/blob/master/problems/006-cmu-csapp-malloc-lab/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 第一个块的 header 越界 / First block header out of bounds |
+| [006](https://github.com/polarours/Coursework/blob/master/problems/006-cmu-csapp-malloc-lab/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 合并第一个/最后一个块 / Coalescing boundary blocks |
+| [008](https://github.com/polarours/Coursework/blob/master/problems/008-cmu-15445-buffer-pool/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | pin 计数下溢 / pin underflow |
+| [009](https://github.com/polarours/Coursework/blob/master/problems/009-stanford-cs155-crypto/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 朴素模幂溢出/超时 / Naive modular exponentiation |
+| [009](https://github.com/polarours/Coursework/blob/master/problems/009-stanford-cs155-crypto/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 素性测试的小数边界 / Small-number edge cases |
+| [026](https://github.com/polarours/Coursework/blob/master/problems/026-uci-ics46-bst-avl/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | static 与非静态的边界 / The static boundary |
+| [026](https://github.com/polarours/Coursework/blob/master/problems/026-uci-ics46-bst-avl/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 全局类型的类外定义 / Out-of-class definitions of global types |
+| [027](https://github.com/polarours/Coursework/blob/master/problems/027-ccny-csc212-backtracking/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 剪枝的正确性边界 / Prune only what must fail |
+| [027](https://github.com/polarours/Coursework/blob/master/problems/027-ccny-csc212-backtracking/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | is_valid_row 只查左半边 / The half-plane check |
+| [028](https://github.com/polarours/Coursework/blob/master/problems/028-clemson-cpsc2121-liststack-queue/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 空容器 remove 的两种死法 / Two ways empty-remove dies |
+| [030](https://github.com/polarours/Coursework/blob/master/problems/030-umd-cmsc132-submitserver/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 序号 1-based / Submission numbers are 1-based |
+| [031](https://github.com/polarours/Coursework/blob/master/problems/031-ucsc-cse140-pacman-warmup/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 浮点容差 / Float tolerance |
+| [031](https://github.com/polarours/Coursework/blob/master/problems/031-ucsc-cse140-pacman-warmup/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 从解包克隆代码的验证边界 / Verification limits |
+| [034](https://github.com/polarours/Coursework/blob/master/problems/034-ucb-cs61c-snek/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 假设所有行等长 / Assuming fixed row width |
+| [034](https://github.com/polarours/Coursework/blob/master/problems/034-ucb-cs61c-snek/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 忘记 `find_head` 的终止前提 / Assuming find_head always terminates |
+
+### 测试骗了你 / When the test lies（14 条）
+
+| 题 | 症状 |
+|---|---|
+| [002](https://github.com/polarours/Coursework/blob/master/problems/002-stanford-cs144-tcp/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 用真实 sleep 做重传测试 / Using real sleeps for retransmission tests |
+| [002](https://github.com/polarours/Coursework/blob/master/problems/002-stanford-cs144-tcp/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 测试自身写错 / The test itself is wrong |
+| [006](https://github.com/polarours/Coursework/blob/master/problems/006-cmu-csapp-malloc-lab/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 打印了失败却没断言 / Printing a failure without asserting |
+| [023](https://github.com/polarours/Coursework/blob/master/problems/023-amirkabir-ap1400-hw1/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 原测试整体注释 / The commented-out suite |
+| [023](https://github.com/polarours/Coursework/blob/master/problems/023-amirkabir-ap1400-hw1/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | gtest 版本代差 / gtest generation gap |
+| [024](https://github.com/polarours/Coursework/blob/master/problems/024-fordham-cisc2200-alist/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | doctest 的普通断言 / Plain asserts |
+| [025](https://github.com/polarours/Coursework/blob/master/problems/025-uci-ecs36c-linkedlist/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 官方测试的注释态 / Commented-out official tests |
+| [028](https://github.com/polarours/Coursework/blob/master/problems/028-clemson-cpsc2121-liststack-queue/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 官方样例≠官方测试 / Sample tests ≠ full tests |
+| [029](https://github.com/polarours/Coursework/blob/master/problems/029-ucb-cs61b-deque61b/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 白噪声要逐格重抽 / Resample per slot |
+| [030](https://github.com/polarours/Coursework/blob/master/problems/030-umd-cmsc132-submitserver/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | "答案仓库"陷阱 / The answer-repo trap |
+| [033](https://github.com/polarours/Coursework/blob/master/problems/033-princeton-cos217-decomment/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 假设测试 oracle 一定对 / Assuming the oracle is the source of truth |
+| [033](https://github.com/polarours/Coursework/blob/master/problems/033-princeton-cos217-decomment/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 忽略 stderr 与退出码 / Comparing only stdout |
+| [034](https://github.com/polarours/Coursework/blob/master/problems/034-ucb-cs61c-snek/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 单测重复链接 game.c / Double-linking game.c |
+| [034](https://github.com/polarours/Coursework/blob/master/problems/034-ucb-cs61c-snek/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 在错误的目录跑单测 / Running unit tests from the wrong directory |
+
+### 语义、接口与约定 / Semantics, interfaces and conventions（36 条）
+
+| 题 | 症状 |
+|---|---|
+| [004](https://github.com/polarours/Coursework/blob/master/problems/004-berkeley-cs61b-gitlet/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 两处序列化不一致 / Inconsistent serialization |
+| [004](https://github.com/polarours/Coursework/blob/master/problems/004-berkeley-cs61b-gitlet/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 忘记去 blob 前缀 / Forgetting to strip the blob prefix |
+| [004](https://github.com/polarours/Coursework/blob/master/problems/004-berkeley-cs61b-gitlet/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 分支与 HEAD 脱节 / Branch and HEAD out of sync |
+| [005](https://github.com/polarours/Coursework/blob/master/problems/005-mit-6.1810-xv6/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 字段语义混淆 / Misleading field semantics |
+| [007](https://github.com/polarours/Coursework/blob/master/problems/007-stanford-cs143-compiler/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | token 类型不一致 / Inconsistent token types |
+| [007](https://github.com/polarours/Coursework/blob/master/problems/007-stanford-cs143-compiler/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | `=` 与 `==` 混淆 / Confusing `=` and `==` |
+| [008](https://github.com/polarours/Coursework/blob/master/problems/008-cmu-15445-buffer-pool/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 动态属性补丁 / Dynamic attribute hacks |
+| [009](https://github.com/polarours/Coursework/blob/master/problems/009-stanford-cs155-crypto/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 素性测试的小数边界 / Small-number edge cases |
+| [010](https://github.com/polarours/Coursework/blob/master/problems/010-stanford-cs248-raytracer/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 背景与物体混淆 / Background vs object |
+| [011](https://github.com/polarours/Coursework/blob/master/problems/011-stanford-cs231n-neuralnet/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 矩阵维度混淆 / Matrix dimension confusion |
+| [013](https://github.com/polarours/Coursework/blob/master/problems/013-ucb-cs61a-scheme/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | special form 参数求值 / Evaluating special-form args |
+| [013](https://github.com/polarours/Coursework/blob/master/problems/013-ucb-cs61a-scheme/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 环境链方向 / Environment chain direction |
+| [013](https://github.com/polarours/Coursework/blob/master/problems/013-ucb-cs61a-scheme/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 闭包捕获时机 / Closure capture time |
+| [015](https://github.com/polarours/Coursework/blob/master/problems/015-stanford-cs106b-boggle/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 不做前缀剪枝 |
+| [018](https://github.com/polarours/Coursework/blob/master/problems/018-mit-6602-lru-cache/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 链表与哈希表同步 |
+| [020](https://github.com/polarours/Coursework/blob/master/problems/020-cornell-enigma/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 非字母保持 |
+| [023](https://github.com/polarours/Coursework/blob/master/problems/023-amirkabir-ap1400-hw1/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | `std::uniform_real_distribution(min, max)` 的静默前提 |
+| [023](https://github.com/polarours/Coursework/blob/master/problems/023-amirkabir-ap1400-hw1/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 余子式方向 & 符号 / Cofactor sign |
+| [023](https://github.com/polarours/Coursework/blob/master/problems/023-amirkabir-ap1400-hw1/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 抛错类型要对号 / Throw the right type |
+| [024](https://github.com/polarours/Coursework/blob/master/problems/024-fordham-cisc2200-alist/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 后移方向反了 / Shifting the wrong way |
+| [024](https://github.com/polarours/Coursework/blob/master/problems/024-fordham-cisc2200-alist/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 模板大小写 / Template case sensitivity |
+| [025](https://github.com/polarours/Coursework/blob/master/problems/025-uci-ecs36c-linkedlist/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 模板实现放 .cpp 的包含式编译 / Templates in .cpp |
+| [025](https://github.com/polarours/Coursework/blob/master/problems/025-uci-ecs36c-linkedlist/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | optional 的比较 / Comparing optionals |
+| [025](https://github.com/polarours/Coursework/blob/master/problems/025-uci-ecs36c-linkedlist/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | "end of items is the top" 的方向性 / The direction convention |
+| [026](https://github.com/polarours/Coursework/blob/master/problems/026-uci-ics46-bst-avl/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 全局类型的类外定义 / Out-of-class definitions of global types |
+| [026](https://github.com/polarours/Coursework/blob/master/problems/026-uci-ics46-bst-avl/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 相对路径的 demo / The relative-path demo |
+| [028](https://github.com/polarours/Coursework/blob/master/problems/028-clemson-cpsc2121-liststack-queue/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 缺 return 的 UB 是最阴的 bug / Missing return, silent UB |
+| [028](https://github.com/polarours/Coursework/blob/master/problems/028-clemson-cpsc2121-liststack-queue/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 接口注释是合同 / Interface comments are contracts |
+| [028](https://github.com/polarours/Coursework/blob/master/problems/028-clemson-cpsc2121-liststack-queue/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 大小写模板参数 / Template parameter casing（同 024） |
+| [029](https://github.com/polarours/Coursework/blob/master/problems/029-ucb-cs61b-deque61b/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 两份 starter 互不编译 / The two starters don't compile together |
+| [029](https://github.com/polarours/Coursework/blob/master/problems/029-ucb-cs61b-deque61b/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 泛型数组只能造 Object[] / Generic arrays need a cast |
+| [030](https://github.com/polarours/Coursework/blob/master/problems/030-umd-cmsc132-submitserver/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | package 双层结构 / Two-package layout |
+| [030](https://github.com/polarours/Coursework/blob/master/problems/030-umd-cmsc132-submitserver/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | JUnit4 与 JUnit5 混用 / JUnit4 vs JUnit5 |
+| [030](https://github.com/polarours/Coursework/blob/master/problems/030-umd-cmsc132-submitserver/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 链式 add 的返回值 / The fluent return |
+| [031](https://github.com/polarours/Coursework/blob/master/problems/031-ucsc-cse140-pacman-warmup/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | docstring 与 main 输出不一致 / Docstring drift |
+| [032](https://github.com/polarours/Coursework/blob/master/problems/032-ucsc-cse140-pacman-search/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | `Position(row, col)` 参数顺序 / the (row, col) order |
+
+### 解析与输入 / Parsing and input（21 条）
+
+| 题 | 症状 |
+|---|---|
+| [007](https://github.com/polarours/Coursework/blob/master/problems/007-stanford-cs143-compiler/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 忘记消费分号 / Forgetting to consume semicolons |
+| [007](https://github.com/polarours/Coursework/blob/master/problems/007-stanford-cs143-compiler/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | token 类型不一致 / Inconsistent token types |
+| [016](https://github.com/polarours/Coursework/blob/master/problems/016-mit-shell/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 引号内空格被拆分 |
+| [016](https://github.com/polarours/Coursework/blob/master/problems/016-mit-shell/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 重定向符当参数 |
+| [016](https://github.com/polarours/Coursework/blob/master/problems/016-mit-shell/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 管道符在引号内 |
+| [023](https://github.com/polarours/Coursework/blob/master/problems/023-amirkabir-ap1400-hw1/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 原测试整体注释 / The commented-out suite |
+| [025](https://github.com/polarours/Coursework/blob/master/problems/025-uci-ecs36c-linkedlist/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 官方测试的注释态 / Commented-out official tests |
+| [026](https://github.com/polarours/Coursework/blob/master/problems/026-uci-ics46-bst-avl/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 字典序 ≠ 数值序 / Lexicographic ≠ numeric |
+| [027](https://github.com/polarours/Coursework/blob/master/problems/027-ccny-csc212-backtracking/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 路径里的空格 / Spaces in the path |
+| [028](https://github.com/polarours/Coursework/blob/master/problems/028-clemson-cpsc2121-liststack-queue/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 接口注释是合同 / Interface comments are contracts |
+| [031](https://github.com/polarours/Coursework/blob/master/problems/031-ucsc-cse140-pacman-warmup/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | docstring 与 main 输出不一致 / Docstring drift |
+| [032](https://github.com/polarours/Coursework/blob/master/problems/032-ucsc-cse140-pacman-search/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | SimpleComparable 的 JSON 比较 / JSON-based equality is slow |
+| [033](https://github.com/polarours/Coursework/blob/master/problems/033-princeton-cos217-decomment/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 重处理字符时重复计数行号 / Double-counting the newline |
+| [033](https://github.com/polarours/Coursework/blob/master/problems/033-princeton-cos217-decomment/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | EOF 时忘记提交待输出字符 / Forgetting to flush at EOF |
+| [033](https://github.com/polarours/Coursework/blob/master/problems/033-princeton-cos217-decomment/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 把注释空格放到换行之后 / Emitting the space after the newlines |
+| [033](https://github.com/polarours/Coursework/blob/master/problems/033-princeton-cos217-decomment/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 转义状态里仍然检查引号 / Checking the quote inside an escape state |
+| [033](https://github.com/polarours/Coursework/blob/master/problems/033-princeton-cos217-decomment/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 用 `fgets` 按行读 / Reading line by line with a fixed buffer |
+| [033](https://github.com/polarours/Coursework/blob/master/problems/033-princeton-cos217-decomment/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 认为 `//` 也是注释 / Treating `//` as a comment |
+| [033](https://github.com/polarours/Coursework/blob/master/problems/033-princeton-cos217-decomment/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 把 `*/` 的识别写成“看到 `*` 就结束” / Closing on a single star |
+| [034](https://github.com/polarours/Coursework/blob/master/problems/034-ucb-cs61c-snek/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 用 `fgets` 一次就认为读完整行 / Assuming one fgets call reads a line |
+| [034](https://github.com/polarours/Coursework/blob/master/problems/034-ucb-cs61c-snek/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 打印时补换行 / Adding a newline in print_board |
+
+### 算法与数据结构逻辑 / Algorithm and data-structure logic（53 条）
+
+| 题 | 症状 |
+|---|---|
+| [001](https://github.com/polarours/Coursework/blob/master/problems/001-mit-6.824-raft/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 提交旧 term 的条目（Figure 8 陷阱）/ Committing old-term entries |
+| [001](https://github.com/polarours/Coursework/blob/master/problems/001-mit-6.824-raft/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 平分选票 / Split votes |
+| [002](https://github.com/polarours/Coursework/blob/master/problems/002-stanford-cs144-tcp/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 重叠数据被重复计数 / Overlapping data counted twice |
+| [003](https://github.com/polarours/Coursework/blob/master/problems/003-berkeley-cs188-pacman/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 启发式函数高估 / Overestimating heuristic |
+| [003](https://github.com/polarours/Coursework/blob/master/problems/003-berkeley-cs188-pacman/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | Minimax 忘记叶节点评估 / Missing leaf evaluation |
+| [003](https://github.com/polarours/Coursework/blob/master/problems/003-berkeley-cs188-pacman/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | α-β 剪枝写反比较 / Wrong pruning comparison |
+| [003](https://github.com/polarours/Coursework/blob/master/problems/003-berkeley-cs188-pacman/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 值迭代的 γ 太大 / Discount too large |
+| [003](https://github.com/polarours/Coursework/blob/master/problems/003-berkeley-cs188-pacman/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | Q-learning 不探索 / No exploration |
+| [005](https://github.com/polarours/Coursework/blob/master/problems/005-mit-6.1810-xv6/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 时间片未用尽就降级 / Demoting before quantum exhausted |
+| [007](https://github.com/polarours/Coursework/blob/master/problems/007-stanford-cs143-compiler/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 回填位置算错 / Wrong backpatch offset |
+| [007](https://github.com/polarours/Coursework/blob/master/problems/007-stanford-cs143-compiler/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 栈不平衡 / Stack imbalance |
+| [008](https://github.com/polarours/Coursework/blob/master/problems/008-cmu-15445-buffer-pool/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | pin 计数下溢 / pin underflow |
+| [008](https://github.com/polarours/Coursework/blob/master/problems/008-cmu-15445-buffer-pool/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 淘汰时忘记清页表 / Stale page_table entry |
+| [010](https://github.com/polarours/Coursework/blob/master/problems/010-stanford-cs248-raytracer/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 忽略负根 / Ignoring negative roots |
+| [010](https://github.com/polarours/Coursework/blob/master/problems/010-stanford-cs248-raytracer/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 法线未归一化 / Unnormalized normal |
+| [010](https://github.com/polarours/Coursework/blob/master/problems/010-stanford-cs248-raytracer/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 背景与物体混淆 / Background vs object |
+| [011](https://github.com/polarours/Coursework/blob/master/problems/011-stanford-cs231n-neuralnet/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 矩阵维度混淆 / Matrix dimension confusion |
+| [011](https://github.com/polarours/Coursework/blob/master/problems/011-stanford-cs231n-neuralnet/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 梯度除不除 n / Averaging gradients |
+| [011](https://github.com/polarours/Coursework/blob/master/problems/011-stanford-cs231n-neuralnet/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | bias 梯度按行求和 / Summing bias gradients along the wrong axis |
+| [012](https://github.com/polarours/Coursework/blob/master/problems/012-ucb-cs61c-cache/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 命中也要更新 LRU / Update LRU on hit |
+| [012](https://github.com/polarours/Coursework/blob/master/problems/012-ucb-cs61c-cache/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 脏位与 writeback / Dirty bit |
+| [013](https://github.com/polarours/Coursework/blob/master/problems/013-ucb-cs61a-scheme/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 环境链方向 / Environment chain direction |
+| [014](https://github.com/polarours/Coursework/blob/master/problems/014-princeton-cos226-8puzzle/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 不可解局面 / Unsolvable states |
+| [014](https://github.com/polarours/Coursework/blob/master/problems/014-princeton-cos226-8puzzle/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 启发式必须可采纳 / Admissible heuristic |
+| [014](https://github.com/polarours/Coursework/blob/master/problems/014-princeton-cos226-8puzzle/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | closed set 的 g 值更新 / Reopening nodes |
+| [015](https://github.com/polarours/Coursework/blob/master/problems/015-stanford-cs106b-boggle/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 忘记撤销 visited |
+| [015](https://github.com/polarours/Coursework/blob/master/problems/015-stanford-cs106b-boggle/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 忽略对角相邻 |
+| [015](https://github.com/polarours/Coursework/blob/master/problems/015-stanford-cs106b-boggle/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 不做前缀剪枝 |
+| [017](https://github.com/polarours/Coursework/blob/master/problems/017-cmu-geometry/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 叉积符号 |
+| [017](https://github.com/polarours/Coursework/blob/master/problems/017-cmu-geometry/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 共线特殊情况 |
+| [017](https://github.com/polarours/Coursework/blob/master/problems/017-cmu-geometry/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 凸包的弹出条件 |
+| [018](https://github.com/polarours/Coursework/blob/master/problems/018-mit-6602-lru-cache/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 命中也要移动 |
+| [018](https://github.com/polarours/Coursework/blob/master/problems/018-mit-6602-lru-cache/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 链表与哈希表同步 |
+| [019](https://github.com/polarours/Coursework/blob/master/problems/019-gatech-bloom-filter/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 假阴性不可接受 |
+| [019](https://github.com/polarours/Coursework/blob/master/problems/019-gatech-bloom-filter/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 哈希派生要独立 |
+| [019](https://github.com/polarours/Coursework/blob/master/problems/019-gatech-bloom-filter/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 假阳性随填充率上升 |
+| [020](https://github.com/polarours/Coursework/blob/master/problems/020-cornell-enigma/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 转子状态必须重置 |
+| [020](https://github.com/polarours/Coursework/blob/master/problems/020-cornell-enigma/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 反向穿转子 |
+| [021](https://github.com/polarours/Coursework/blob/master/problems/021-stanford-kruskal/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 忽略环检测 / Ignoring cycle detection |
+| [021](https://github.com/polarours/Coursework/blob/master/problems/021-stanford-kruskal/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 忘记路径压缩 / Missing path compression |
+| [021](https://github.com/polarours/Coursework/blob/master/problems/021-stanford-kruskal/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 不连通图误判 / Misreading disconnected graphs |
+| [024](https://github.com/polarours/Coursework/blob/master/problems/024-fordham-cisc2200-alist/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | `resize(count * RFACTOR)` 的隐性缩容 / Shrinking by accident |
+| [027](https://github.com/polarours/Coursework/blob/master/problems/027-ccny-csc212-backtracking/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 数独的"本格无解"≠"全局无解" / Local dead-end vs global |
+| [027](https://github.com/polarours/Coursework/blob/master/problems/027-ccny-csc212-backtracking/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | Sujiko 预填格被覆盖 / Don't clobber prefilled cells |
+| [027](https://github.com/polarours/Coursework/blob/master/problems/027-ccny-csc212-backtracking/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 剪枝的正确性边界 / Prune only what must fail |
+| [027](https://github.com/polarours/Coursework/blob/master/problems/027-ccny-csc212-backtracking/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | is_valid_row 只查左半边 / The half-plane check |
+| [032](https://github.com/polarours/Coursework/blob/master/problems/032-ucsc-cse140-pacman-search/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | board 误配 / the board↔problem mismatch |
+| [033](https://github.com/polarours/Coursework/blob/master/problems/033-princeton-cos217-decomment/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 重处理字符时重复计数行号 / Double-counting the newline |
+| [034](https://github.com/polarours/Coursework/blob/master/problems/034-ucb-cs61c-snek/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 默认分支重复初始化蛇 / Initializing snakes twice |
+| [034](https://github.com/polarours/Coursework/blob/master/problems/034-ucb-cs61c-snek/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 先移动后判死亡 / Checking death after moving |
+| [034](https://github.com/polarours/Coursework/blob/master/problems/034-ucb-cs61c-snek/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 打印时补换行 / Adding a newline in print_board |
+| [034](https://github.com/polarours/Coursework/blob/master/problems/034-ucb-cs61c-snek/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 把 `x` 排除在 `is_snake` 之外 / Excluding `x` from is_snake |
+| [034](https://github.com/polarours/Coursework/blob/master/problems/034-ucb-cs61c-snek/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 用 `num_snakes` 之外的方式计数 / Counting snakes by heads |
+
+### 未归类的条目（3 条）
+
+这些条目的标题里没有出现任何一组的特征词。保留在这里，而不是丢掉。
+
+| 题 | 症状 |
+|---|---|
+| [005](https://github.com/polarours/Coursework/blob/master/problems/005-mit-6.1810-xv6/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 误把 RR 高等待当作 bug / Mistaking RR's higher wait for a bug |
+| [011](https://github.com/polarours/Coursework/blob/master/problems/011-stanford-cs231n-neuralnet/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 数据难度与学习率 / Data difficulty vs learning rate |
+| [034](https://github.com/polarours/Coursework/blob/master/problems/034-ucb-cs61c-snek/06-%E8%B8%A9%E5%9D%91%E6%B8%85%E5%8D%95.md) | 忽略 `-Wextra` 的警告 / Ignoring conversion warnings |
+
+
+## 没有被索引到的部分
+
+每道题的 `05-调试与测试.md` 记录的是**完整运行输出**，`04-正确性与复杂度.md` 记录的是为什么这样写是对的。这一页只索引了踩坑清单——因为只有它是"症状 → 原因 → 修法"的形式。
+
+> **English:** The other chapters answer different questions: chapter five shows full run transcripts, chapter four argues correctness. Only the pitfall list is shaped like *symptom → cause → fix*, which is what a stuck person needs.
+
+所有链接指向 GitHub 上的原始文件；页面本身由 `scripts/gen-debug-index.py` 从仓库生成，条目数每次都会重新统计。
