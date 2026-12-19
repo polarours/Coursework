@@ -3,22 +3,52 @@ title: "Preface <span class='zh-inline'>(前言)</span>"
 ---
 
 ::: {.content-visible when-format="html"}
-<div class="cw-cover">
-  <p class="cw-cover-eyebrow">A study workbook · University computer science</p>
-  <h1 class="cw-cover-title">Coursework</h1>
-  <p class="cw-cover-sub">A Capstone Atlas</p>
-  <p class="cw-cover-deck">Deep, runnable walkthroughs of the projects that actually teach computer science — from design to debug.</p>
-  <p class="cw-cover-actions">
-    <a class="cw-btn cw-btn-primary" href="start-here.html">Start here →</a>
-    <a class="cw-btn" href="coursework-atlas.pdf">Download PDF</a>
-  </p>
-  <ul class="cw-cover-stats">
-    <li><b>34</b><span>Problems</span></li>
-    <li><b>14</b><span>Universities</span></li>
-    <li><b>5</b><span>Volumes</span></li>
-    <li><b>7</b><span>Chapters each</span></li>
-  </ul>
+```{=html}
+<div class="cw-hero">
+  <div class="cw-hero-chart" aria-hidden="true"><img class="cw-chart-wide" src="assets/atlas-chart.svg" alt=""><img class="cw-chart-narrow" src="assets/atlas-chart-narrow.svg" alt=""></div>
+  <div class="cw-hero-inner">
+    <p class="cw-hero-kicker">A study workbook · university computer science</p>
+    <h1 class="cw-hero-title">Coursework</h1>
+    <p class="cw-hero-sub">A Capstone Atlas</p>
+    <p class="cw-hero-deck">Deep, runnable walkthroughs of the projects that actually teach computer science — from design to debug.</p>
+    <p class="cw-hero-actions">
+      <a class="cw-btn cw-btn-primary" href="start-here.html">Open the atlas →</a>
+      <a class="cw-btn" href="coursework-atlas.pdf">Download PDF</a>
+    </p>
+    <p class="cw-hero-imprint">34 capstones · 14 universities · 5 volumes</p>
+  </div>
 </div>
+
+<nav class="cw-contents" aria-label="Contents">
+  <p class="cw-contents-kicker">Contents</p>
+  <ol>
+    <li><a href="start-here.html"><span class="cw-c-roman">→</span><span class="cw-c-title">Start Here — three reading paths</span><span class="cw-c-dots"></span><span class="cw-c-count">one page</span></a></li>
+    <li><a href="vol1/index.html"><span class="cw-c-roman">I</span><span class="cw-c-title">Systems Foundations</span><span class="cw-c-dots"></span><span class="cw-c-count">4 chapters</span></a></li>
+    <li><a href="vol2/index.html"><span class="cw-c-roman">II</span><span class="cw-c-title">Algorithms and Data Structures</span><span class="cw-c-dots"></span><span class="cw-c-count">3 chapters</span></a></li>
+    <li><a href="vol3/index.html"><span class="cw-c-roman">III</span><span class="cw-c-title">Networks and Distributed Systems</span><span class="cw-c-dots"></span><span class="cw-c-count">2 chapters</span></a></li>
+    <li><a href="vol4/index.html"><span class="cw-c-roman">IV</span><span class="cw-c-title">Intelligent Systems</span><span class="cw-c-dots"></span><span class="cw-c-count">3 chapters</span></a></li>
+    <li><a href="vol5/index.html"><span class="cw-c-roman">V</span><span class="cw-c-title">Real Assignments</span><span class="cw-c-dots"></span><span class="cw-c-count">2 chapters</span></a></li>
+    <li><a href="problems/index.html"><span class="cw-c-roman">·</span><span class="cw-c-title">Problems — every capstone, measured</span><span class="cw-c-dots"></span><span class="cw-c-count">34 files</span></a></li>
+    <li><a href="universities/index.html"><span class="cw-c-roman">·</span><span class="cw-c-title">Universities</span><span class="cw-c-dots"></span><span class="cw-c-count">14 profiles</span></a></li>
+    <li><a href="exercises/index.html"><span class="cw-c-roman">·</span><span class="cw-c-title">Practice — run code in the browser</span><span class="cw-c-dots"></span><span class="cw-c-count">3 exercises</span></a></li>
+    <li><a href="backmatter/glossary.html"><span class="cw-c-roman">·</span><span class="cw-c-title">Appendices — glossary, how to use, summary</span><span class="cw-c-dots"></span><span class="cw-c-count">3</span></a></li>
+  </ol>
+</nav>
+```
+:::
+
+::: {.content-visible when-format="typst"}
+
+## Five volumes (五卷)
+
+| Volume | Title | Chapters |
+|--------|-------|----------|
+| I | Systems Foundations | 4 |
+| II | Algorithms and Data Structures | 3 |
+| III | Networks and Distributed Systems | 2 |
+| IV | Intelligent Systems | 3 |
+| V | Real Assignments | 2 |
+
 :::
 
 > 这本书不是题库解析，也不是答案集。它试图回答一个更根本的问题：**名校计算机课程的大作业，究竟在教什么？**
@@ -30,21 +60,6 @@ title: "Preface <span class='zh-inline'>(前言)</span>"
 参考 Harvard EDGE 的《Machine Learning Systems》[@cs249r] 的编写范式，本书把 34 道来自 Stanford、MIT、CMU、UC Berkeley、Princeton、Cornell、Georgia Tech 等十四所高校的经典大作业，按**主题**编排成五卷，每一章不止于「怎么做」，而是回答「为什么这样设计」「哪里会出错」「如何验证」。
 
 Following the model of Harvard EDGE's *Machine Learning Systems* [@cs249r], this book organizes 34 capstone projects from fourteen universities into five volumes. Each chapter answers not only *how*, but *why*, *where it breaks*, and *how to verify*.
-
-::: {.content-visible when-format="html"}
-[Download this book as PDF (.pdf, ~2 MB)](coursework-atlas.pdf){.btn .btn-outline-primary}
-:::
-
-
-## Five Volumes (五卷结构)
-
-| 卷 / Volume | 主题 / Theme | 核心问题 / Core question |
-|---|---|---|
-| 卷一 | 系统基础 | 程序如何在机器上运行？ |
-| 卷二 | 算法与数据结构 | 如何用正确的抽象降低复杂度？ |
-| 卷三 | 网络与分布式 | 不可靠的通信如何达成可靠？ |
-| 卷四 | 智能系统 | 学习、搜索与密码学的系统视角 |
-| 卷五 | 真实作业集成 | 真实课程仓库如何原样引用、本地验证？ |
 
 ## Reading conventions (阅读约定)
 

@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 860" width="1440" height="860" role="img" aria-label="A star chart of 34 capstone projects grouped into 14 university constellations">
+<defs>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%">
+<stop offset="0" stop-color="#3ee0c8" stop-opacity="0.55"/>
+<stop offset="1" stop-color="#3ee0c8" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<g fill="none" stroke="#5b7a9d" stroke-opacity="0.28" stroke-width="1">
+<ellipse cx="720.0" cy="430.0" rx="505" ry="320"/>
+<ellipse cx="720.0" cy="430.0" rx="313" ry="198" stroke-dasharray="2 6"/>
+</g>
+<g stroke="#3ee0c8" stroke-opacity="0.55" stroke-width="1.1">
+<line x1="1002.8" y1="176.7" x2="959.4" y2="183.8"/>
+<line x1="1002.8" y1="176.7" x2="943.6" y2="207.4"/>
+<line x1="1002.8" y1="176.7" x2="922.1" y2="158.9"/>
+<line x1="1002.8" y1="176.7" x2="913.0" y2="121.2"/>
+<line x1="1002.8" y1="176.7" x2="965.2" y2="111.8"/>
+<line x1="959.4" y1="183.8" x2="965.2" y2="111.8"/>
+<line x1="1266.7" y1="485.8" x2="1210.3" y2="506.6"/>
+<line x1="1266.7" y1="485.8" x2="1205.6" y2="441.8"/>
+<line x1="1210.3" y1="506.6" x2="1205.6" y2="441.8"/>
+<line x1="537.1" y1="715.2" x2="503.4" y2="742.6"/>
+<line x1="537.1" y1="715.2" x2="482.8" y2="730.2"/>
+<line x1="537.1" y1="715.2" x2="513.1" y2="691.8"/>
+<line x1="503.4" y1="742.6" x2="513.1" y2="691.8"/>
+<line x1="350.3" y1="630.6" x2="274.6" y2="636.4"/>
+<line x1="247.1" y1="497.2" x2="268.7" y2="534.5"/>
+<line x1="247.1" y1="497.2" x2="219.7" y2="541.5"/>
+<line x1="247.1" y1="497.2" x2="171.5" y2="549.5"/>
+<line x1="247.1" y1="497.2" x2="189.6" y2="499.6"/>
+<line x1="247.1" y1="497.2" x2="189.8" y2="448.5"/>
+<line x1="247.1" y1="497.2" x2="208.5" y2="452.0"/>
+<line x1="247.1" y1="497.2" x2="257.0" y2="457.3"/>
+<line x1="268.7" y1="534.5" x2="257.0" y2="457.3"/>
+<line x1="277.3" y1="365.1" x2="201.2" y2="341.0"/>
+<line x1="349.6" y1="240.2" x2="296.9" y2="241.6"/>
+</g>
+<circle cx="767.2" cy="109.3" r="16.7" fill="url(#glow)" opacity="0.24"><title>023-amirkabir-ap1400-hw1</title></circle>
+<circle cx="767.2" cy="109.3" r="5.6" fill="#f4f9ff" opacity="1"><title>023-amirkabir-ap1400-hw1</title></circle>
+<circle cx="1002.8" cy="176.7" r="16.1" fill="url(#glow)" opacity="0.24"><title>003-berkeley-cs188-pacman</title></circle>
+<circle cx="1002.8" cy="176.7" r="5.4" fill="#f4f9ff" opacity="1"><title>003-berkeley-cs188-pacman</title></circle>
+<circle cx="959.4" cy="183.8" r="15.5" fill="url(#glow)" opacity="0.23"><title>004-berkeley-cs61b-gitlet</title></circle>
+<circle cx="959.4" cy="183.8" r="5.2" fill="#f4f9ff" opacity="1"><title>004-berkeley-cs61b-gitlet</title></circle>
+<circle cx="943.6" cy="207.4" r="12.3" fill="url(#glow)" opacity="0.22"><title>012-ucb-cs61c-cache</title></circle>
+<circle cx="943.6" cy="207.4" r="4.1" fill="#f4f9ff" opacity="1"><title>012-ucb-cs61c-cache</title></circle>
+<circle cx="922.1" cy="158.9" r="15.2" fill="url(#glow)" opacity="0.23"><title>013-ucb-cs61a-scheme</title></circle>
+<circle cx="922.1" cy="158.9" r="5.1" fill="#f4f9ff" opacity="1"><title>013-ucb-cs61a-scheme</title></circle>
+<circle cx="913.0" cy="121.2" r="21.6" fill="url(#glow)" opacity="0.26"><title>029-ucb-cs61b-deque61b</title></circle>
+<circle cx="913.0" cy="121.2" r="7.2" fill="#f4f9ff" opacity="1"><title>029-ucb-cs61b-deque61b</title></circle>
+<circle cx="965.2" cy="111.8" r="21.6" fill="url(#glow)" opacity="0.26"><title>034-ucb-cs61c-snek</title></circle>
+<circle cx="965.2" cy="111.8" r="7.2" fill="#f4f9ff" opacity="1"><title>034-ucb-cs61c-snek</title></circle>
+<circle cx="1132.7" cy="249.2" r="16.7" fill="url(#glow)" opacity="0.24"><title>027-ccny-csc212-backtracking</title></circle>
+<circle cx="1132.7" cy="249.2" r="5.6" fill="#f4f9ff" opacity="1"><title>027-ccny-csc212-backtracking</title></circle>
+<circle cx="1242.7" cy="361.6" r="20.2" fill="url(#glow)" opacity="0.26"><title>028-clemson-cpsc2121-liststack-queue</title></circle>
+<circle cx="1242.7" cy="361.6" r="6.7" fill="#f4f9ff" opacity="1"><title>028-clemson-cpsc2121-liststack-queue</title></circle>
+<circle cx="1266.7" cy="485.8" r="15.0" fill="url(#glow)" opacity="0.23"><title>006-cmu-csapp-malloc-lab</title></circle>
+<circle cx="1266.7" cy="485.8" r="5.0" fill="#f4f9ff" opacity="1"><title>006-cmu-csapp-malloc-lab</title></circle>
+<circle cx="1210.3" cy="506.6" r="14.9" fill="url(#glow)" opacity="0.23"><title>008-cmu-15445-buffer-pool</title></circle>
+<circle cx="1210.3" cy="506.6" r="5.0" fill="#f4f9ff" opacity="1"><title>008-cmu-15445-buffer-pool</title></circle>
+<circle cx="1205.6" cy="441.8" r="12.2" fill="url(#glow)" opacity="0.22"><title>017-cmu-geometry</title></circle>
+<circle cx="1205.6" cy="441.8" r="4.1" fill="#f4f9ff" opacity="1"><title>017-cmu-geometry</title></circle>
+<circle cx="1147.1" cy="624.6" r="11.9" fill="url(#glow)" opacity="0.22"><title>020-cornell-enigma</title></circle>
+<circle cx="1147.1" cy="624.6" r="4.0" fill="#f4f9ff" opacity="1"><title>020-cornell-enigma</title></circle>
+<circle cx="939.4" cy="707.1" r="14.8" fill="url(#glow)" opacity="0.23"><title>024-fordham-cisc2200-alist</title></circle>
+<circle cx="939.4" cy="707.1" r="4.9" fill="#f4f9ff" opacity="1"><title>024-fordham-cisc2200-alist</title></circle>
+<circle cx="744.7" cy="766.4" r="10.7" fill="url(#glow)" opacity="0.21"><title>019-gatech-bloom-filter</title></circle>
+<circle cx="744.7" cy="766.4" r="3.6" fill="#f4f9ff" opacity="1"><title>019-gatech-bloom-filter</title></circle>
+<circle cx="537.1" cy="715.2" r="21.6" fill="url(#glow)" opacity="0.26"><title>001-mit-6.824-raft</title></circle>
+<circle cx="537.1" cy="715.2" r="7.2" fill="#f4f9ff" opacity="1"><title>001-mit-6.824-raft</title></circle>
+<circle cx="503.4" cy="742.6" r="15.8" fill="url(#glow)" opacity="0.24"><title>005-mit-6.1810-xv6</title></circle>
+<circle cx="503.4" cy="742.6" r="5.3" fill="#f4f9ff" opacity="1"><title>005-mit-6.1810-xv6</title></circle>
+<circle cx="482.8" cy="730.2" r="11.5" fill="url(#glow)" opacity="0.21"><title>016-mit-shell</title></circle>
+<circle cx="482.8" cy="730.2" r="3.8" fill="#f4f9ff" opacity="1"><title>016-mit-shell</title></circle>
+<circle cx="513.1" cy="691.8" r="12.3" fill="url(#glow)" opacity="0.22"><title>018-mit-6602-lru-cache</title></circle>
+<circle cx="513.1" cy="691.8" r="4.1" fill="#f4f9ff" opacity="1"><title>018-mit-6602-lru-cache</title></circle>
+<circle cx="350.3" cy="630.6" r="12.9" fill="url(#glow)" opacity="0.22"><title>014-princeton-cos226-8puzzle</title></circle>
+<circle cx="350.3" cy="630.6" r="4.3" fill="#f4f9ff" opacity="1"><title>014-princeton-cos226-8puzzle</title></circle>
+<circle cx="274.6" cy="636.4" r="15.5" fill="url(#glow)" opacity="0.23"><title>033-princeton-cos217-decomment</title></circle>
+<circle cx="274.6" cy="636.4" r="5.2" fill="#f4f9ff" opacity="1"><title>033-princeton-cos217-decomment</title></circle>
+<circle cx="247.1" cy="497.2" r="17.5" fill="url(#glow)" opacity="0.24"><title>002-stanford-cs144-tcp</title></circle>
+<circle cx="247.1" cy="497.2" r="5.8" fill="#f4f9ff" opacity="1"><title>002-stanford-cs144-tcp</title></circle>
+<circle cx="268.7" cy="534.5" r="17.8" fill="url(#glow)" opacity="0.24"><title>007-stanford-cs143-compiler</title></circle>
+<circle cx="268.7" cy="534.5" r="5.9" fill="#f4f9ff" opacity="1"><title>007-stanford-cs143-compiler</title></circle>
+<circle cx="219.7" cy="541.5" r="13.8" fill="url(#glow)" opacity="0.23"><title>009-stanford-cs155-crypto</title></circle>
+<circle cx="219.7" cy="541.5" r="4.6" fill="#f4f9ff" opacity="1"><title>009-stanford-cs155-crypto</title></circle>
+<circle cx="171.5" cy="549.5" r="13.0" fill="url(#glow)" opacity="0.22"><title>010-stanford-cs248-raytracer</title></circle>
+<circle cx="171.5" cy="549.5" r="4.3" fill="#f4f9ff" opacity="1"><title>010-stanford-cs248-raytracer</title></circle>
+<circle cx="189.6" cy="499.6" r="14.5" fill="url(#glow)" opacity="0.23"><title>011-stanford-cs231n-neuralnet</title></circle>
+<circle cx="189.6" cy="499.6" r="4.8" fill="#f4f9ff" opacity="1"><title>011-stanford-cs231n-neuralnet</title></circle>
+<circle cx="189.8" cy="448.5" r="12.0" fill="url(#glow)" opacity="0.22"><title>015-stanford-cs106b-boggle</title></circle>
+<circle cx="189.8" cy="448.5" r="4.0" fill="#f4f9ff" opacity="1"><title>015-stanford-cs106b-boggle</title></circle>
+<circle cx="208.5" cy="452.0" r="11.2" fill="url(#glow)" opacity="0.21"><title>021-stanford-kruskal</title></circle>
+<circle cx="208.5" cy="452.0" r="3.7" fill="#f4f9ff" opacity="1"><title>021-stanford-kruskal</title></circle>
+<circle cx="257.0" cy="457.3" r="11.5" fill="url(#glow)" opacity="0.21"><title>022-cs106l-scoped-handle</title></circle>
+<circle cx="257.0" cy="457.3" r="3.8" fill="#f4f9ff" opacity="1"><title>022-cs106l-scoped-handle</title></circle>
+<circle cx="277.3" cy="365.1" r="15.6" fill="url(#glow)" opacity="0.23"><title>025-uci-ecs36c-linkedlist</title></circle>
+<circle cx="277.3" cy="365.1" r="5.2" fill="#f4f9ff" opacity="1"><title>025-uci-ecs36c-linkedlist</title></circle>
+<circle cx="201.2" cy="341.0" r="19.4" fill="url(#glow)" opacity="0.25"><title>026-uci-ics46-bst-avl</title></circle>
+<circle cx="201.2" cy="341.0" r="6.5" fill="#f4f9ff" opacity="1"><title>026-uci-ics46-bst-avl</title></circle>
+<circle cx="349.6" cy="240.2" r="15.3" fill="url(#glow)" opacity="0.23"><title>031-ucsc-cse140-pacman-warmup</title></circle>
+<circle cx="349.6" cy="240.2" r="5.1" fill="#f4f9ff" opacity="1"><title>031-ucsc-cse140-pacman-warmup</title></circle>
+<circle cx="296.9" cy="241.6" r="19.9" fill="url(#glow)" opacity="0.25"><title>032-ucsc-cse140-pacman-search</title></circle>
+<circle cx="296.9" cy="241.6" r="6.6" fill="#f4f9ff" opacity="1"><title>032-ucsc-cse140-pacman-search</title></circle>
+<circle cx="520.3" cy="136.7" r="7.6" fill="url(#glow)" opacity="0.20"><title>030-umd-cmsc132-submitserver</title></circle>
+<circle cx="520.3" cy="136.7" r="2.5" fill="#f4f9ff" opacity="1"><title>030-umd-cmsc132-submitserver</title></circle>
+<g font-family="JetBrains Mono, DejaVu Sans Mono, monospace" font-size="11" letter-spacing="2.2" fill="#b3c7db" fill-opacity="0.95" text-anchor="middle" paint-order="stroke" stroke="#0b1626" stroke-width="4" stroke-opacity="0.9">
+<text x="746" y="44">Amirkabir</text>
+<text x="993" y="89">Berkeley</text>
+<text x="1190" y="202">CCNY</text>
+<text x="1291" y="352">Clemson</text>
+<text x="1289" y="519">CMU</text>
+<text x="1184" y="669">Cornell</text>
+<text x="973" y="784">Fordham</text>
+<text x="718" y="822">GEORGIA TECH</text>
+<text x="449" y="778">MIT</text>
+<text x="257" y="671">Princeton</text>
+<text x="159" y="540">Stanford</text>
+<text x="156" y="333">UC Irvine</text>
+<text x="266" y="188">UC Santa Cruz</text>
+<text x="458" y="85">UMD</text>
+</g>
+</svg>

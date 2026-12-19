@@ -117,7 +117,11 @@ bibliography: references.bib
 
 resources:
   - assets/og-image.png
+  - assets/atlas-chart.svg
+  - assets/atlas-chart-narrow.svg
   - assets/fonts/space-grotesk-latin.woff2
+  - assets/fonts/instrument-serif-latin.woff2
+  - assets/fonts/instrument-serif-latin-italic.woff2
   - assets/fonts/inter-latin.woff2
   - assets/fonts/jetbrains-mono-regular.woff2
   - assets/fonts/jetbrains-mono-bold.woff2
